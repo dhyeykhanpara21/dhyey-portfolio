@@ -48,4 +48,79 @@ document.addEventListener('DOMContentLoaded', () => {
       link.classList.add('active');
     }
   });
+
+  // Photo lightbox popup for gallery and journey images
+  initPhotoLightbox();
 });
+
+function initPhotoLightbox() {
+  const photos = qsa('.about-gallery img, .journey-images img');
+  if (!photos.length) return;
+
+  const lightbox = document.createElement('div');
+  lightbox.className = 'photo-lightbox';
+  lightbox.setAttribute('role', 'dialog');
+  lightbox.setAttribute('aria-modal', 'true');
+  lightbox.setAttribute('aria-label', 'Photo preview');
+  lightbox.innerHTML = `
+    <button type="button" class="photo-lightbox-close" aria-label="Close photo">&times;</button>
+    <button type="button" class="photo-lightbox-nav photo-lightbox-prev" aria-label="Previous photo">&#8249;</button>
+    <div class="photo-lightbox-content">
+      <img class="photo-lightbox-img" src="" alt="" />
+    </div>
+    <button type="button" class="photo-lightbox-nav photo-lightbox-next" aria-label="Next photo">&#8250;</button>
+  `;
+  document.body.appendChild(lightbox);
+
+  const imgEl = qs('.photo-lightbox-img', lightbox);
+  const closeBtn = qs('.photo-lightbox-close', lightbox);
+  const prevBtn = qs('.photo-lightbox-prev', lightbox);
+  const nextBtn = qs('.photo-lightbox-next', lightbox);
+  let activeIndex = 0;
+
+  const showPhoto = (index) => {
+    activeIndex = (index + photos.length) % photos.length;
+    const target = photos[activeIndex];
+    imgEl.src = target.src;
+    imgEl.alt = target.alt || 'Photo preview';
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeLightbox = () => {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  photos.forEach((photo, idx) => {
+    photo.setAttribute('tabindex', '0');
+    photo.addEventListener('click', () => showPhoto(idx));
+    photo.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showPhoto(idx);
+      }
+    });
+  });
+
+  closeBtn.addEventListener('click', closeLightbox);
+  prevBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    showPhoto(activeIndex - 1);
+  });
+  nextBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    showPhoto(activeIndex + 1);
+  });
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showPhoto(activeIndex - 1);
+    if (e.key === 'ArrowRight') showPhoto(activeIndex + 1);
+  });
+}

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shadcn Info Card Demo</title>
+    <meta name="description" content="Demo of the shadcn-style info card component." />
+    <link rel="icon" href="/assets/dhyey profile.jpg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/components/ui/info-card.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  </head>
+  <body>
+    <!-- Loader -->
+    <div id="loader" class="fixed inset-0 bg-white z-50 flex items-center justify-center">
+      <div></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <a href="/" class="sidebar-item" title="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Home</span>
+      </a>
+      <a href="/about.html" class="sidebar-item" title="About">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>About</span>
+      </a>
+      <a href="/skills.html" class="sidebar-item" title="Skills">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+          <path d="M12 6v6l4 2"></path>
+        </svg>
+        <span>Skills</span>
+      </a>
+      <a href="/certificates.html" class="sidebar-item" title="Certificates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>Certificates</span>
+      </a>
+      <a href="/projects.html" class="sidebar-item" title="Projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Projects</span>
+      </a>
+      <a href="/experience.html" class="sidebar-item" title="Experience">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 3v4M8 3v4"></path>
+        </svg>
+        <span>Experience</span>
+      </a>
+      <a href="/achievements.html" class="sidebar-item" title="Achievements">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="7"></circle>
+          <path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.11"></path>
+        </svg>
+        <span>Achievements</span>
+      </a>
+      <a href="/contact.html" class="sidebar-item" title="Contact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>Contact</span>
+      </a>
+    </aside>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
+    <!-- Mobile Menu -->
+    <nav class="mobile-menu" id="mobileMenu">
+      <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <a href="/" class="mobile-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        Home
+      </a>
+      <a href="/about.html" class="mobile-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        About
+      </a>
+      <a href="/skills.html" class="mobile-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+          <path d="M12 6v6l4 2"></path>
+        </svg>
+        Skills
+      </a>
+      <a href="/certificates.html" class="mobile-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        Certificates
+      </a>
+      <a href="/projects.html" class="mobile-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        Projects
+      </a>
+      <a href="/experience.html" class="mobile-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 3v4M8 3v4"></path>
+        </svg>
+        Experience
+      </a>
+      <a href="/achievements.html" class="mobile-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="7"></circle>
+          <path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.11"></path>
+        </svg>
+        Achievements
+      </a>
+      <a href="/contact.html" class="mobile-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        Contact
+      </a>
+    </nav>
+
+    <main style="margin-left: 0;">
+      <!-- Page Content -->
+      <section class="content-section">
+        <div class="container">
+          <div class="section-header">
+            <h1>Shadcn Info Card Demo</h1>
+            <p>Showcasing the shadcn-style info card component with dark theme support.</p>
+          </div>
+          <div id="infoGrid"></div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer>
+        <div class="container">
+          <div class="footer-content">
+            <div class="social-links">
+              <a href="#" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1"/></svg>
+              </a>
+              <a href="#" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1"/></svg>
+              </a>
+              <a href="#" aria-label="GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1"/></svg>
+              </a>
+              <a href="#" aria-label="Twitter">
+                <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1"/></svg>
+              </a>
+            </div>
+            <p>© <span id="year"></span> Dhyey Khanpara. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script src="/main.js"></script>
+    <script src="/components/ui/info-card.js"></script>
+    <script>
+      // Initialize info cards when DOM is loaded
+      document.addEventListener('DOMContentLoaded', function() {
+        // Get the info grid container
+        const infoGrid = document.getElementById('infoGrid');
+        
+        // Sample info cards data
+        const sampleCards = [
+          {
+            title: "Web Development",
+            description: "Building responsive websites with modern technologies like HTML, CSS, JavaScript, and frameworks.",
+            icon: "code",
+            link: "#"
+          },
+          {
+            title: "UI/UX Design",
+            description: "Creating intuitive user interfaces and experiences that delight users and drive engagement.",
+            icon: "pen-tool",
+            link: "#"
+          },
+          {
+            title: "Mobile Apps",
+            description: "Developing cross-platform mobile applications for iOS and Android with React Native.",
+            icon: "smartphone",
+            link: "#"
+          },
+          {
+            title: "Cloud Solutions",
+            description: "Deploying scalable cloud infrastructure and services on AWS, Azure, and Google Cloud Platform.",
+            icon: "cloud",
+            link: "#"
+          },
+          {
+            title: "DevOps",
+            description: "Implementing CI/CD pipelines, containerization with Docker, and orchestration with Kubernetes.",
+            icon: "settings",
+            link: "#"
+          },
+          {
+            title: "Data Analytics",
+            description: "Analyzing data to extract insights and drive business decisions using Python and SQL.",
+            icon: "bar-chart-2",
+            link: "#"
+          }
+        ];
+        
+        // Create and render the info cards
+        new InfoCard(infoGrid, sampleCards);
+      });
+    </script>
+  </body>
+</html>
