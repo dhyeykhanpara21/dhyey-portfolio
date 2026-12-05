@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="sdfBg" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14532D" />
+      <stop offset="100%" stop-color="#16A34A" />
+    </linearGradient>
+    <linearGradient id="sdfSun" x1="30" y1="15" x2="70" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="url(#sdfBg)" />
+  <!-- Golden sunrise / halo arc -->
+  <path d="M26 52C26 38.7 36.7 28 50 28C63.3 28 74 38.7 74 52" stroke="url(#sdfSun)" stroke-width="5" stroke-linecap="round" />
+  <!-- Pure milk drop -->
+  <path d="M50 20C50 20 34 40.5 34 53.5C34 62.6 41.2 70 50 70C58.8 70 66 62.6 66 53.5C66 40.5 50 20 50 20Z" fill="#FFFFFF" />
+  <!-- Subtle milk highlight -->
+  <path d="M43 49C41.8 53 42.5 58 45.5 61" stroke="#BBF7D0" stroke-width="3" stroke-linecap="round" />
+  <!-- Twin green farm leaves at base -->
+  <path d="M50 75C41 75 31 70 26 62C34 62 43 66 50 75Z" fill="#86EFAC" />
+  <path d="M50 75C59 75 69 70 74 62C66 62 57 66 50 75Z" fill="#4ADE80" />
+</svg>

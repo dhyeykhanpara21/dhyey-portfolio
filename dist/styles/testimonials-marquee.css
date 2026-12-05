@@ -378,7 +378,30 @@
 .testimonial-avatar img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+.testimonial-avatar--light {
+  background: #ffffff;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+.testimonial-avatar--dark {
+  background: #000000;
+  padding: 5px 8px;
+  box-sizing: border-box;
+}
+
+.testimonial-avatar--wide {
+  width: 78px;
+  height: 40px;
+  border-radius: 999px;
+}
+
+.testimonial-avatar--flush {
+  padding: 0;
+  background: transparent;
 }
 
 .testimonial-author {
