@@ -3,33 +3,42 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-// Serve static files
-const server = http.createServer((req, res) => {
-  let filePath = req.url === '/' ? '/index.html' : req.url;
-  filePath = path.join(process.cwd(), filePath);
-  
-  const extname = path.extname(filePath);
-  let contentType = 'text/html';
-  
-  switch (extname) {
-    case '.css':
-      contentType = 'text/css';
-      break;
-    case '.js':
-      contentType = 'text/javascript';
-      break;
-    case '.json':
-      contentType = 'application/json';
-      break;
-    case '.png':
-      contentType = 'image/png';
-      break;
-    case '.jpg':
-    case '.jpeg':
-      contentType = 'image/jpeg';
-      break;
+const MIME_TYPES = {
+  '.html': 'text/html',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon'
+};
+
+function resolveFilePath(reqUrl) {
+  const cleanUrl = decodeURIComponent((reqUrl || '/').split('?')[0]);
+  const relPath = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+  const rootCandidate = path.join(process.cwd(), relPath);
+  if (fs.existsSync(rootCandidate) && fs.statSync(rootCandidate).isFile()) {
+    return rootCandidate;
   }
-  
+
+  if (relPath.endsWith('.html') && !relPath.includes('/')) {
+    const pageCandidate = path.join(process.cwd(), 'pages', relPath);
+    if (fs.existsSync(pageCandidate) && fs.statSync(pageCandidate).isFile()) {
+      return pageCandidate;
+    }
+  }
+
+  return rootCandidate;
+}
+
+const server = http.createServer((req, res) => {
+  const filePath = resolveFilePath(req.url);
+  const extname = path.extname(filePath).toLowerCase();
+  const contentType = MIME_TYPES[extname] || 'application/octet-stream';
+
   fs.readFile(filePath, (err, content) => {
     if (err) {
       if (err.code === 'ENOENT') {
@@ -41,7 +50,7 @@ const server = http.createServer((req, res) => {
       }
     } else {
       res.writeHead(200, { 'Content-Type': contentType });
-      res.end(content, 'utf-8');
+      res.end(content);
     }
   });
 });

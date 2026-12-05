@@ -5,7 +5,6 @@ const path = require('path');
 
 const PORT = 3000;
 
-// MIME types for different file extensions
 const MIME_TYPES = {
   '.html': 'text/html',
   '.css': 'text/css',
@@ -13,50 +12,56 @@ const MIME_TYPES = {
   '.json': 'application/json',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon'
 };
 
-// Create the server
+function resolveFilePath(reqUrl) {
+  const cleanUrl = decodeURIComponent((reqUrl || '/').split('?')[0]);
+  const relPath = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+  const rootCandidate = path.join(process.cwd(), relPath);
+  if (fs.existsSync(rootCandidate) && fs.statSync(rootCandidate).isFile()) {
+    return rootCandidate;
+  }
+
+  // Fallback to pages/ for segregated subpage HTML files (e.g. /about.html -> pages/about.html)
+  if (relPath.endsWith('.html') && !relPath.includes('/')) {
+    const pageCandidate = path.join(process.cwd(), 'pages', relPath);
+    if (fs.existsSync(pageCandidate) && fs.statSync(pageCandidate).isFile()) {
+      return pageCandidate;
+    }
+  }
+
+  return rootCandidate;
+}
+
 const server = http.createServer((req, res) => {
   console.log(`Request received: ${req.method} ${req.url}`);
-  
-  // Handle the root path
-  let filePath = req.url === '/' ? '/index.html' : req.url;
-  
-  // Resolve the file path
-  filePath = path.join(process.cwd(), filePath);
-  
-  // Get the file extension
+
+  const filePath = resolveFilePath(req.url);
   const extname = path.extname(filePath).toLowerCase();
-  
-  // Set the content type
   const contentType = MIME_TYPES[extname] || 'application/octet-stream';
-  
-  // Read the file
+
   fs.readFile(filePath, (err, content) => {
     if (err) {
       if (err.code === 'ENOENT') {
-        // File not found
         console.log(`File not found: ${filePath}`);
         res.writeHead(404);
         res.end('404 Not Found');
       } else {
-        // Server error
         console.log(`Server error: ${err.code}`);
         res.writeHead(500);
         res.end('500 Internal Server Error');
       }
     } else {
-      // Success
       res.writeHead(200, { 'Content-Type': contentType });
-      res.end(content, 'utf-8');
+      res.end(content);
     }
   });
 });
 
-// Start the server
 server.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}/`);
   console.log('Press Ctrl+C to stop the server');

@@ -7,7 +7,7 @@
   <meta name="description" content="Get in touch for opportunities or collaboration." />
   <meta name="robots" content="index,follow" />
   <link rel="icon" href="/assets/dhyey profile.jpg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles/main.css" />
   <link rel="stylesheet" href="/components/ui/contact-form.css" />
 </head>
 <body>
@@ -180,22 +180,8 @@
     </footer>
   </main>
 
-  <script src="/page.js"></script>
+  <script src="/scripts/page.js"></script>
   <script src="/components/ui/contact-form.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const contactContainer = document.getElementById('contactContainer');
-      
-      if (contactContainer) {
-        new ContactForm(contactContainer, {
-          title: "Get In Touch",
-          description: "I'm always interested in hearing about new projects and opportunities.",
-          phone: "+91 97377 94277",
-          email: "dhyey2112004@gmail.com",
-          web: { label: "dhyeyportfolio.vercel.app", url: "https://dhyeyportfolio.vercel.app" }
-        });
-      }
-    });
-  </script>
+  <script src="/scripts/contact-page.js"></script>
 </body>
 </html>

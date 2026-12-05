@@ -1,0 +1,246 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project Card Demo | Portfolio</title>
+  <meta name="description" content="Demo of the project card component." />
+  <meta name="robots" content="index,follow" />
+  <link rel="icon" href="/assets/dhyey profile.jpg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/demos/project-card-legacy.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+  <!-- Loader -->
+  <div id="loader" class="fixed inset-0 bg-white z-50 flex items-center justify-center">
+    <div></div>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <a href="/" class="sidebar-item" title="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span>Home</span>
+    </a>
+    <a href="/about.html" class="sidebar-item" title="About">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span>About</span>
+    </a>
+    <a href="/skills.html" class="sidebar-item" title="Skills">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+        <path d="M12 6v6l4 2"></path>
+      </svg>
+      <span>Skills</span>
+    </a>
+    <a href="/certificates.html" class="sidebar-item" title="Certificates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>Certificates</span>
+    </a>
+    <a href="/projects.html" class="sidebar-item" title="Projects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      <span>Projects</span>
+    </a>
+    <a href="/experience.html" class="sidebar-item" title="Experience">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+        <path d="M16 3v4M8 3v4"></path>
+      </svg>
+      <span>Experience</span>
+    </a>
+    <a href="/achievements.html" class="sidebar-item" title="Achievements">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="8" r="7"></circle>
+        <path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.11"></path>
+      </svg>
+      <span>Achievements</span>
+    </a>
+    <a href="/contact.html" class="sidebar-item" title="Contact">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>Contact</span>
+    </a>
+  </aside>
+
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </button>
+
+  <!-- Mobile Menu -->
+  <nav class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <a href="/" class="mobile-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      Home
+    </a>
+    <a href="/about.html" class="mobile-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      About
+    </a>
+    <a href="/skills.html" class="mobile-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+        <path d="M12 6v6l4 2"></path>
+      </svg>
+      Skills
+    </a>
+    <a href="/certificates.html" class="mobile-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      Certificates
+    </a>
+    <a href="/projects.html" class="mobile-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      Projects
+    </a>
+    <a href="/experience.html" class="mobile-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+        <path d="M16 3v4M8 3v4"></path>
+      </svg>
+      Experience
+    </a>
+    <a href="/achievements.html" class="mobile-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="8" r="7"></circle>
+        <path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.11"></path>
+      </svg>
+      Achievements
+    </a>
+    <a href="/contact.html" class="mobile-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      Contact
+    </a>
+  </nav>
+
+  <main style="margin-left: 0;">
+    <!-- Page Content -->
+    <section class="content-section">
+      <div class="container">
+        <div class="section-header">
+          <h1>Project Card Demo</h1>
+          <p>Showcasing the enhanced project card component with dark theme support.</p>
+        </div>
+        <div id="projectGrid"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <div class="footer-content">
+          <div class="social-links">
+            <a href="#" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1"/></svg>
+            </a>
+            <a href="#" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1"/></svg>
+            </a>
+            <a href="#" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1"/></svg>
+            </a>
+            <a href="#" aria-label="Twitter">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1"/></svg>
+            </a>
+          </div>
+          <p>© <span id="year"></span> Dhyey Khanpara. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/scripts/data.js"></script>
+  <script src="/scripts/page.js"></script>
+  <script src="/demos/project-card-legacy.js"></script>
+  <script>
+    // Enhanced demo projects data with more variety
+    document.addEventListener('DOMContentLoaded', function() {
+      const demoProjects = [
+        {
+          title: "Aero Landing Page",
+          description: "A comprehensive AI chatbot platform. This project focuses on the design and development of a user-friendly and visually appealing landing page with modern UI components.",
+          imgSrc: "https://framerusercontent.com/images/hynA7mpUiyBRDcssvVKCDBT14IM.jpg",
+          link: "#"
+        },
+        {
+          title: "Dreamland App Concept",
+          description: "A dreamy mobile app prototype designed for mindfulness and relaxation, featuring calming animations and a serene user interface with dark mode support.",
+          imgSrc: "https://framerusercontent.com/images/D4M3JTkvSAJaqyRe9AzUnHvL8Ao.jpg",
+          link: "#",
+          linkText: "Explore Concept"
+        },
+        {
+          title: "Quantum Analytics Dashboard",
+          description: "A data visualization tool for quantum computing experiments, providing real-time insights and complex data analysis with interactive charts.",
+          imgSrc: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop",
+          link: "#"
+        },
+        {
+          title: "E-commerce Platform",
+          description: "A full-featured online shopping experience with cart functionality, payment processing, and inventory management built with modern web technologies.",
+          imgSrc: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=2070&auto=format&fit=crop",
+          link: "#",
+          linkText: "View Store"
+        },
+        {
+          title: "Health & Fitness Tracker",
+          description: "A comprehensive health monitoring application that tracks workouts, nutrition, and wellness metrics with personalized recommendations.",
+          imgSrc: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=2070&auto=format&fit=crop",
+          link: "#"
+        },
+        {
+          title: "Travel Planning App",
+          description: "An intuitive travel companion that helps users plan trips, discover destinations, and organize itineraries with real-time updates.",
+          imgSrc: "https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?q=80&w=2070&auto=format&fit=crop",
+          link: "#",
+          linkText: "Plan Trip"
+        }
+      ];
+
+      const projectGrid = document.getElementById('projectGrid');
+      if (projectGrid) {
+        new ProjectCard(projectGrid, demoProjects);
+      }
+    });
+  </script>
+</body>
+</html>

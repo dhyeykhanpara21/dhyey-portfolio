@@ -7,7 +7,7 @@
   <meta name="description" content="Selected projects with live demos and source code." />
   <meta name="robots" content="index,follow" />
   <link rel="icon" href="/assets/dhyey profile.jpg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles/main.css" />
   <link rel="stylesheet" href="/components/ui/project-card.css" />
   <link rel="stylesheet" href="/components/ui/info-card.css" />
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
@@ -199,63 +199,10 @@
     </footer>
   </main>
 
-  <script src="/data.js"></script>
-  <script src="/page.js"></script>
+  <script src="/scripts/data.js"></script>
+  <script src="/scripts/page.js"></script>
   <script src="/components/ui/project-card.js"></script>
   <script src="/components/ui/info-card.js"></script>
-  <script src="/debug-projects.js"></script>
-  <script>
-    // Initialize project cards when DOM is loaded
-    document.addEventListener('DOMContentLoaded', function() {
-      // Get the project grid container
-      const projectGrid = document.getElementById('projectGrid');
-      
-      // Get the featured projects grid container
-      const featuredProjectsGrid = document.getElementById('featuredProjectsGrid');      
-      // If we're on the projects page and have the grid container
-      if (projectGrid) {
-        // Use actual project data if available
-        const projectsData = window.PROJECTS && window.PROJECTS.length > 0 
-          ? window.PROJECTS.map(p => ({
-              title: p.title,
-              description: p.desc,
-              imgSrc: p.image || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=2070&auto=format&fit=crop',
-              link: p.demo || '#'
-            }))
-          : [];
-        
-        // Create and render the project cards
-        new ProjectCard(projectGrid, projectsData);
-      }
-      
-      // Initialize featured projects with info cards
-      if (featuredProjectsGrid) {
-        // Sample featured projects data
-        const featuredProjectsData = [
-          {
-            title: "E-Commerce Platform",
-            description: "Full-stack e-commerce solution with React, Node.js, and MongoDB. Features include user authentication, payment processing, and admin dashboard.",
-            icon: "shopping-cart",
-            link: "#"
-          },
-          {
-            title: "Task Management App",
-            description: "Collaborative task management application with real-time updates, drag-and-drop interface, and team collaboration features.",
-            icon: "check-circle",
-            link: "#"
-          },
-          {
-            title: "Data Visualization Dashboard",
-            description: "Interactive dashboard for visualizing complex datasets with D3.js and React. Includes filtering, exporting, and custom chart options.",
-            icon: "bar-chart-2",
-            link: "#"
-          }
-        ];
-        
-        // Create and render the featured projects cards
-        new InfoCard(featuredProjectsGrid, featuredProjectsData);
-      }
-    });
-  </script>
+  <script src="/scripts/projects-page.js"></script>
 </body>
 </html>

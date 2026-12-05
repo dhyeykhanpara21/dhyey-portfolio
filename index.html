@@ -7,10 +7,10 @@
   <meta name="description" content="Portfolio showcasing professional certificates, skills, projects, and experience. Clean, minimal, recruiter-friendly." />
   <meta name="robots" content="index,follow" />
   <link rel="icon" href="/assets/dhyey profile.jpg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css" />
-  <link rel="stylesheet" href="/glowing-effect.css" />
-  <link rel="stylesheet" href="/3d-pin.css" />
-  <link rel="stylesheet" href="/testimonials-marquee.css" />
+  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/glowing-effect.css" />
+  <link rel="stylesheet" href="/styles/3d-pin.css" />
+  <link rel="stylesheet" href="/styles/testimonials-marquee.css" />
   <meta property="og:title" content="Portfolio | Computer Engineer · Full‑Stack Developer" />
   <meta property="og:description" content="Certificate-centric portfolio with projects, skills, and experience." />
   <meta property="og:type" content="website" />
@@ -707,36 +707,10 @@ Whether collaborating with a team or working independently, I bring a balance of
     </footer>
   </main>
 
-  <script src="/data.js"></script>
-  <script src="/main.js"></script>
-  <script src="/glowing-effect.js"></script>
+  <script src="/scripts/data.js"></script>
+  <script src="/scripts/main.js"></script>
+  <script src="/scripts/glowing-effect.js"></script>
   <script src="/components/ui/gradient-card-generator.js"></script>
-  <script>
-    // Initialize gradient cards when the page loads
-    document.addEventListener('DOMContentLoaded', function() {
-      const services = [
-        {
-          title: 'Full-Stack Development',
-          desc: 'Building complete web applications with modern frontend frameworks and robust backend systems.',
-          gradientFrom: '#ffbc00',
-          gradientTo: '#ff0058',
-        },
-        {
-          title: 'UI/UX Design',
-          desc: 'Creating beautiful, intuitive interfaces that provide exceptional user experiences.',
-          gradientFrom: '#03a9f4',
-          gradientTo: '#ff0058',
-        },
-        {
-          title: 'Cloud Solutions',
-          desc: 'Deploying and managing scalable applications on cloud platforms like AWS and Azure.',
-          gradientFrom: '#ff6b6b',
-          gradientTo: '#00d0ff',
-        },
-      ];
-      
-      generateGradientCards('services-cards', services);
-    });
-  </script>
+  <script src="/scripts/home-services.js"></script>
 </body>
 </html>

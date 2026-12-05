@@ -1,48 +1,39 @@
 import { defineConfig } from 'vite';
-import { resolve } from 'path';
 import fs from 'fs';
+import path from 'path';
 
-// Get all HTML files in the root directory
-const getHtmlFiles = () => {
-  const files = fs.readdirSync('.');
-  const htmlFiles = files.filter(file => file.endsWith('.html') && file !== 'dist');
-  
-  // Create input object for Vite
-  const input = {};
-  htmlFiles.forEach(file => {
-    const name = file.replace('.html', '');
-    input[name] = resolve(__dirname, file);
-  });
-  
-  // Also add HTML files in subdirectories
-  const subDirs = ['components'];
-  subDirs.forEach(dir => {
-    if (fs.existsSync(dir)) {
-      const subFiles = fs.readdirSync(dir);
-      subFiles.filter(file => file.endsWith('.html')).forEach(file => {
-        const name = `${dir}/${file.replace('.html', '')}`;
-        input[name] = resolve(__dirname, dir, file);
+function segregatedPagesPlugin() {
+  return {
+    name: 'segregated-pages-rewrite',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const urlPath = (req.url || '/').split('?')[0];
+        if (urlPath.endsWith('.html') && urlPath !== '/index.html') {
+          const candidate = path.join(process.cwd(), 'pages', urlPath.replace(/^\/+/, ''));
+          if (fs.existsSync(candidate)) {
+            req.url = `/pages${urlPath}`;
+          }
+        }
+        next();
       });
     }
-  });
-  
-  return input;
-};
+  };
+}
 
 export default defineConfig({
+  plugins: [segregatedPagesPlugin()],
   build: {
     rollupOptions: {
       input: {
         main: 'index.html',
-        about: 'about.html',
-        skills: 'skills.html',
-        certificates: 'certificates.html',
-        projects: 'projects.html',
-        experience: 'experience.html',
-        achievements: 'achievements.html',
-        contact: 'contact.html',
-        glowing: 'glowing-demo.html',
-        projectCardDemo: 'project-card-demo.html'
+        about: 'pages/about.html',
+        skills: 'pages/skills.html',
+        certificates: 'pages/certificates.html',
+        projects: 'pages/projects.html',
+        experience: 'pages/experience.html',
+        contact: 'pages/contact.html',
+        glowing: 'demos/glowing-demo.html',
+        projectCardDemo: 'demos/project-card-demo.html'
       }
     },
     outDir: 'dist'
