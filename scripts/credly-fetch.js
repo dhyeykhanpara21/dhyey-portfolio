@@ -1,87 +1,84 @@
 // credly-fetch.js
-// Script to fetch badges from Credly and integrate them into the portfolio
+// Fast Credly badge loader: instant render from cache/snapshot + parallel background sync
 
 class CredlyBadgeFetcher {
   constructor(username) {
     this.username = username;
     this.baseUrl = 'https://www.credly.com/users';
+    this.cacheKey = `credly_badges_${username}`;
+    this.cacheTtlMs = 60 * 60 * 1000; // 1 hour
   }
 
-  // Fetch badges from Credly with multiple fallback strategies
+  getCachedBadges() {
+    try {
+      const raw = localStorage.getItem(this.cacheKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.badges) || Date.now() - parsed.ts > this.cacheTtlMs) {
+        return null;
+      }
+      return parsed.badges;
+    } catch {
+      return null;
+    }
+  }
+
+  saveCachedBadges(badges) {
+    try {
+      localStorage.setItem(this.cacheKey, JSON.stringify({ ts: Date.now(), badges }));
+    } catch {
+      // Ignore storage quota / private-mode errors
+    }
+  }
+
+  async fetchWithTimeout(url, timeoutMs = 2500) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async fetchFromSource(source) {
+    const data = await this.fetchWithTimeout(source.url, 2500);
+    const jsonData = source.unwrap ? source.unwrap(data) : data;
+    const badges = jsonData && Array.isArray(jsonData.data) ? jsonData.data : [];
+    if (!badges.length) throw new Error('Empty Credly response');
+    return badges;
+  }
+
+  // Race direct + proxy sources in parallel so the fastest valid response wins
   async fetchBadges() {
-    console.log('Attempting to fetch badges from Credly...');
-    
-    // Strategy 1: Try direct fetch (may work on deployed sites)
-    try {
-      console.log('Trying direct fetch...');
-      const directUrl = `${this.baseUrl}/${this.username}/badges.json`;
-      const response = await fetch(directUrl);
-      
-      if (response.ok) {
-        const data = await response.json();
-        console.log('Direct fetch successful, badges found:', data.data?.length || 0);
-        return data.data || [];
-      } else {
-        console.warn('Direct fetch failed with status:', response.status);
+    const targetUrl = `${this.baseUrl}/${this.username}/badges.json`;
+    const sources = [
+      { url: '/api/credly' },
+      { url: targetUrl },
+      {
+        url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
+        unwrap: (d) => (d && d.contents ? JSON.parse(d.contents) : d)
+      },
+      {
+        url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
+        unwrap: (d) => (d && d.body ? JSON.parse(d.body) : d)
       }
-    } catch (error) {
-      console.warn('Direct fetch failed with error:', error.message);
-    }
+    ];
 
-    // Strategy 2: Try with CORS proxy
     try {
-      console.log('Trying CORS proxy...');
-      const proxyUrls = [
-        `https://api.allorigins.win/get?url=${encodeURIComponent(`${this.baseUrl}/${this.username}/badges.json`)}`,
-        `https://cors-anywhere.herokuapp.com/${this.baseUrl}/${this.username}/badges.json`,
-        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(`${this.baseUrl}/${this.username}/badges.json`)}`
-      ];
-      
-      for (const proxyUrl of proxyUrls) {
-        try {
-          console.log('Trying proxy:', proxyUrl);
-          const proxyResponse = await fetch(proxyUrl);
-          
-          if (proxyResponse.ok) {
-            const proxyData = await proxyResponse.json();
-            
-            // Handle different proxy response formats
-            let jsonData;
-            if (proxyData.contents) {
-              // AllOrigins format
-              jsonData = JSON.parse(proxyData.contents);
-            } else if (proxyData.body) {
-              // CodeTabs format
-              jsonData = JSON.parse(proxyData.body);
-            } else {
-              // Direct proxy format
-              jsonData = proxyData;
-            }
-            
-            console.log('Proxy fetch successful, badges found:', jsonData.data?.length || 0);
-            return jsonData.data || [];
-          } else {
-            console.warn('Proxy fetch failed with status:', proxyResponse.status);
-          }
-        } catch (proxyError) {
-          console.warn('Proxy attempt failed:', proxyError.message);
-        }
-      }
-    } catch (error) {
-      console.warn('All proxy attempts failed:', error.message);
+      return await Promise.any(sources.map((s) => this.fetchFromSource(s)));
+    } catch {
+      return [];
     }
-
-    // If all strategies fail, return empty array to trigger fallback
-    console.log('All fetch strategies failed, returning empty array');
-    return [];
   }
 
-  // Transform Credly badge data to match portfolio format
   transformBadgeData(badge) {
     return {
       id: badge.id,
       title: badge.badge_template.name,
-      org: badge.issuer.entities[0]?.entity.name || 'Unknown Organization',
+      org: badge.issuer.entities[0]?.entity.name || 'Credly',
       year: new Date(badge.issued_at).getFullYear(),
       category: this.determineCategory(badge.badge_template),
       url: badge.badge_template.url,
@@ -92,79 +89,43 @@ class CredlyBadgeFetcher {
     };
   }
 
-  // Determine category based on badge properties
   determineCategory(badgeTemplate) {
-    const name = badgeTemplate.name.toLowerCase();
-    const description = badgeTemplate.description.toLowerCase();
-    
+    const name = (badgeTemplate.name || '').toLowerCase();
+    const description = (badgeTemplate.description || '').toLowerCase();
+
+    if (name.includes('security') || name.includes('cyber') || name.includes('iam') || name.includes('threat') || name.includes('vulnerab')) {
+      return 'Security';
+    }
+    if (name.includes('ai') || name.includes('machine') || name.includes('ml') || name.includes('gemini') || name.includes('vector') || name.includes('speech')) {
+      return 'AI/ML';
+    }
+    if (name.includes('data') || name.includes('sql') || name.includes('database') || name.includes('bigquery') || name.includes('looker')) {
+      return 'Data';
+    }
+    if (name.includes('javascript') || name.includes('python') || name.includes('java') || name.includes('react') || name.includes('node') || name.includes('api') || name.includes('devops') || name.includes('app')) {
+      return 'Development';
+    }
     if (name.includes('google') || name.includes('cloud') || name.includes('aws') || name.includes('azure')) {
       return 'Cloud';
-    } else if (name.includes('javascript') || name.includes('python') || name.includes('java') || 
-               name.includes('react') || name.includes('angular') || name.includes('node')) {
-      return 'Development';
-    } else if (name.includes('security') || name.includes('cyber')) {
-      return 'Security';
-    } else if (name.includes('data') || name.includes('sql') || name.includes('database')) {
-      return 'Data';
-    } else if (name.includes('ai') || name.includes('machine') || name.includes('ml')) {
-      return 'AI/ML';
-    } else {
-      // Check description for keywords
-      if (description.includes('cloud') || description.includes('gcp') || description.includes('aws')) {
-        return 'Cloud';
-      } else if (description.includes('web') || description.includes('frontend') || description.includes('backend')) {
-        return 'Development';
-      } else {
-        return 'General';
-      }
     }
+    if (description.includes('cloud') || description.includes('gcp') || description.includes('aws')) {
+      return 'Cloud';
+    }
+    if (description.includes('web') || description.includes('frontend') || description.includes('backend')) {
+      return 'Development';
+    }
+    return 'General';
   }
 
-  // Get all badges transformed for the portfolio
   async getPortfolioBadges() {
     const badges = await this.fetchBadges();
-    return badges.map(badge => this.transformBadgeData(badge));
+    return badges.map((badge) => this.transformBadgeData(badge));
   }
 }
 
-// Function to initialize Credly badge fetching
-async function initCredlyBadges() {
-  // Check if we're on the certificates page
-  const certGrid = document.getElementById('certGrid');
-  if (!certGrid) return;
-
-  // Show loading message
-  certGrid.innerHTML = '<p style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">Loading badges from Credly...</p>';
-
-  try {
-    const fetcher = new CredlyBadgeFetcher('dhyey-khanpara');
-    const badges = await fetcher.getPortfolioBadges();
-
-    if (badges.length > 0) {
-      // Update the window.CERTS array with fetched badges
-      window.CERTS = badges;
-      
-      // Re-render certificates with the new data
-      renderCertificates(badges);
-      console.log(`Successfully loaded ${badges.length} badges from Credly`);
-    } else {
-      // Fallback to existing data if no badges fetched
-      console.log('No badges found, falling back to manual certificates');
-      renderCertificates(window.CERTS || []);
-      certGrid.innerHTML = '<p style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">No badges found on Credly. Showing default certificates.</p>';
-    }
-  } catch (error) {
-    console.error('Error initializing Credly badges:', error);
-    // Fallback to existing data if there's an error
-    renderCertificates(window.CERTS || []);
-    certGrid.innerHTML = '<p style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">Error loading badges from Credly. Showing default certificates.</p>';
-  }
-}
-
-// Enhanced certificate card renderer to show badge images
 function credlyCertCard(c) {
   return `
-    <article class="card fade-in">
+    <article class="card fade-in appear">
       <div style="display: flex; justify-content: space-between; align-items: start; gap: 1rem;">
         <div>
           <h3 class="card-title">${c.title}</h3>
@@ -173,40 +134,107 @@ function credlyCertCard(c) {
         </div>
         <a href="${c.url}" target="_blank" rel="noopener" class="btn-secondary" style="white-space: nowrap; padding: 0.5rem 1rem; font-size: 0.85rem;">View</a>
       </div>
-      ${c.imageUrl ? `<div style="margin-top: 1rem;"><img src="${c.imageUrl}" alt="${c.title}" style="max-width: 100%; height: auto; border-radius: 4px;"></div>` : ''}
+      ${c.imageUrl ? `<div style="margin-top: 1rem;"><img src="${c.imageUrl}" alt="${c.title}" loading="lazy" decoding="async" style="max-width: 100%; height: auto; border-radius: 4px;"></div>` : ''}
       ${c.description ? `<p style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-secondary);">${c.description}</p>` : ''}
     </article>
   `;
 }
 
-// Enhanced render function for Credly badges
 function renderCredlyCertificates(list) {
-  const grid = document.getElementById('certGrid'); 
+  const grid = document.getElementById('certGrid');
   if (!grid) return;
-  
+
   if (list && list.length > 0) {
-    grid.innerHTML = list.map(c => credlyCertCard(c)).join('');
-    [...grid.children].forEach((el, i) => { 
-      el.style.transitionDelay = `${i*40}ms`; 
-      el.classList.add('fade-in', 'appear'); 
-    });
+    grid.innerHTML = list.map((c) => credlyCertCard(c)).join('');
   } else {
-    grid.innerHTML = '<p style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">No certificates or badges available.</p>';
+    grid.innerHTML = '<p style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">No certificates or badges match your filter.</p>';
   }
 }
 
-// Override the original renderCertificates function
 function renderCertificates(list) {
   renderCredlyCertificates(list);
 }
 
-// Initialize when DOM is loaded
+function setupCertificateFilters() {
+  const filterBtns = [...document.querySelectorAll('.filter-btn')];
+  const searchInput = document.getElementById('certSearch');
+  if (!filterBtns.length && !searchInput) return;
+
+  let activeFilter = 'all';
+  let searchTerm = '';
+
+  const applyFilters = () => {
+    const source = window.CERTS || [];
+    const filtered = source.filter((c) => {
+      const matchesCat = activeFilter === 'all' || c.category === activeFilter;
+      const matchesText = !searchTerm || [c.title, c.org, c.year, c.category].join(' ').toLowerCase().includes(searchTerm);
+      return matchesCat && matchesText;
+    });
+    renderCertificates(filtered);
+  };
+
+  window.applyCertificateFilters = applyFilters;
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter || 'all';
+      applyFilters();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      searchTerm = e.target.value.trim().toLowerCase();
+      applyFilters();
+    });
+  }
+}
+
+async function initCredlyBadges() {
+  const certGrid = document.getElementById('certGrid');
+  if (!certGrid) return;
+
+  const fetcher = new CredlyBadgeFetcher('dhyey-khanpara');
+  const cached = fetcher.getCachedBadges();
+  const initialBadges =
+    (cached && cached.length > 0 && cached) ||
+    (Array.isArray(window.CREDLY_BADGES) && window.CREDLY_BADGES.length > 0 && window.CREDLY_BADGES) ||
+    (window.CERTS || []);
+
+  // Render immediately without waiting on remote network/CORS proxies
+  if (initialBadges.length > 0) {
+    window.CERTS = initialBadges;
+    renderCertificates(initialBadges);
+  } else {
+    certGrid.innerHTML = '<p style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">Loading badges from Credly...</p>';
+  }
+
+  setupCertificateFilters();
+
+  // Refresh in background with a 2.5s timeout race so newly earned badges appear automatically
+  if (!cached) {
+    const liveBadges = await fetcher.getPortfolioBadges();
+    if (liveBadges.length > 0) {
+      fetcher.saveCachedBadges(liveBadges);
+      const changed =
+        liveBadges.length !== initialBadges.length ||
+        (liveBadges[0] && initialBadges[0] && liveBadges[0].id !== initialBadges[0].id);
+      if (changed || initialBadges.length === 0) {
+        window.CERTS = liveBadges;
+        if (window.applyCertificateFilters) {
+          window.applyCertificateFilters();
+        } else {
+          renderCertificates(liveBadges);
+        }
+      }
+    }
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-  // Only initialize if we're on the certificates page
   if (document.getElementById('certGrid')) {
-    // Add a small delay to ensure all scripts are loaded
-    setTimeout(() => {
-      initCredlyBadges();
-    }, 100);
+    initCredlyBadges();
   }
 });

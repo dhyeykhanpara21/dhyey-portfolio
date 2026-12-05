@@ -1,9 +1,11 @@
 // Simple server to serve the portfolio locally and avoid CORS issues
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
 const PORT = 3000;
+let credlyCache = { ts: 0, body: null };
 
 const MIME_TYPES = {
   '.html': 'text/html',
@@ -39,6 +41,41 @@ function resolveFilePath(reqUrl) {
 
 const server = http.createServer((req, res) => {
   console.log(`Request received: ${req.method} ${req.url}`);
+
+  const cleanUrl = (req.url || '/').split('?')[0];
+  if (cleanUrl === '/api/credly') {
+    if (credlyCache.body && Date.now() - credlyCache.ts < 300000) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(credlyCache.body);
+      return;
+    }
+    const upstream = https.get(
+      'https://www.credly.com/users/dhyey-khanpara/badges.json',
+      { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 3000 },
+      (upRes) => {
+        let raw = '';
+        upRes.on('data', (chunk) => (raw += chunk));
+        upRes.on('end', () => {
+          if (upRes.statusCode === 200) {
+            credlyCache = { ts: Date.now(), body: raw };
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(raw);
+          } else {
+            res.writeHead(upRes.statusCode || 502);
+            res.end('{}');
+          }
+        });
+      }
+    );
+    upstream.on('timeout', () => upstream.destroy());
+    upstream.on('error', () => {
+      if (!res.headersSent) {
+        res.writeHead(502);
+        res.end('{}');
+      }
+    });
+    return;
+  }
 
   const filePath = resolveFilePath(req.url);
   const extname = path.extname(filePath).toLowerCase();
