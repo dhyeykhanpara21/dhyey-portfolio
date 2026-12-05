@@ -35,37 +35,48 @@ class RadialOrbitalTimeline {
   }
 
   setupLucideIcons() {
-    // Add Lucide icons to each node circle
+    // Render custom logo SVG when provided, otherwise fall back to Lucide icon
     this.data.forEach(item => {
       const nodeElement = this.nodeRefs[item.id];
       if (nodeElement) {
         const iconContainer = nodeElement.querySelector('.rot-node-circle');
         if (iconContainer) {
-          // Clear any existing content
           iconContainer.innerHTML = '';
-          
-          // Create Lucide icon
-          const iconElement = document.createElement('i');
-          iconElement.setAttribute('data-lucide', item.lucideIcon || 'check');
-          iconElement.style.width = '16px';
-          iconElement.style.height = '16px';
-          iconContainer.appendChild(iconElement);
+
+          if (item.iconSvg) {
+            iconContainer.innerHTML = item.iconSvg;
+          } else {
+            const iconElement = document.createElement('i');
+            iconElement.setAttribute('data-lucide', item.lucideIcon || 'check');
+            iconElement.style.width = '18px';
+            iconElement.style.height = '18px';
+            iconContainer.appendChild(iconElement);
+          }
         }
       }
     });
   }
 
   startAutoRotation() {
-    if (this.autoRotate && this.viewMode === "orbital") {
-      setInterval(() => {
-        this.rotationAngle = (this.rotationAngle + 0.3) % 360;
+    if (this._rotationRaf) cancelAnimationFrame(this._rotationRaf);
+    let lastTime = performance.now();
+
+    const tick = (now) => {
+      const dt = Math.min(now - lastTime, 100);
+      lastTime = now;
+
+      if (this.autoRotate && this.viewMode === "orbital") {
+        this.rotationAngle = (this.rotationAngle + (dt * 0.008)) % 360;
         this.updateNodePositions();
-      }, 50);
-    }
+      }
+      this._rotationRaf = requestAnimationFrame(tick);
+    };
+
+    this._rotationRaf = requestAnimationFrame(tick);
   }
 
   handleContainerClick(e) {
-    if (e.target === this.containerRef || e.target === this.orbitRef) {
+    if (!e.target.closest('.rot-node') && !e.target.closest('.rot-detail-card')) {
       this.expandedItems = {};
       this.activeNodeId = null;
       this.pulseEffect = {};
@@ -75,34 +86,29 @@ class RadialOrbitalTimeline {
   }
 
   toggleItem(id) {
-    // Close all other items
+    const wasExpanded = Boolean(this.expandedItems[id]);
+
+    // Close all items first
     Object.keys(this.expandedItems).forEach((key) => {
-      if (parseInt(key) !== id) {
-        this.expandedItems[parseInt(key)] = false;
-      }
+      this.expandedItems[parseInt(key, 10)] = false;
     });
 
-    // Toggle the clicked item
-    this.expandedItems[id] = !this.expandedItems[id];
-
-    if (!this.expandedItems[id]) {
-      // Closing item
+    if (wasExpanded) {
+      // Closing clicked item
       this.activeNodeId = null;
       this.autoRotate = true;
       this.pulseEffect = {};
     } else {
-      // Opening item
+      // Opening clicked item in place (no teleporting nodes around the ring)
+      this.expandedItems[id] = true;
       this.activeNodeId = id;
       this.autoRotate = false;
 
-      // Apply pulse effect to related items
       const relatedItems = this.getRelatedItems(id);
       this.pulseEffect = {};
       relatedItems.forEach((relId) => {
         this.pulseEffect[relId] = true;
       });
-
-      this.centerViewOnNode(id);
     }
 
     this.updateNodePositions();
@@ -131,8 +137,8 @@ class RadialOrbitalTimeline {
 
     const zIndex = Math.round(100 + 50 * Math.cos(radian));
     const opacity = Math.max(
-      0.4,
-      Math.min(1, 0.4 + 0.6 * ((1 + Math.sin(radian)) / 2))
+      0.85,
+      Math.min(1, 0.85 + 0.15 * ((1 + Math.sin(radian)) / 2))
     );
 
     return { x, y, angle, zIndex, opacity };
@@ -176,45 +182,78 @@ class RadialOrbitalTimeline {
         nodeElement.style.zIndex = isExpanded ? 200 : position.zIndex;
         nodeElement.style.opacity = isExpanded ? 1 : position.opacity;
         
-        // Update node styles
+        // Update node styles only when state changes (avoids retriggering CSS transitions)
         const nodeCircle = nodeElement.querySelector('.rot-node-circle');
         if (nodeCircle) {
-          if (isExpanded) {
-            nodeCircle.className = 'rot-node-circle rot-expanded';
-          } else if (isRelated) {
-            nodeCircle.className = 'rot-node-circle rot-related';
-          } else {
-            nodeCircle.className = 'rot-node-circle';
-          }
+          nodeCircle.classList.toggle('rot-expanded', Boolean(isExpanded));
+          nodeCircle.classList.toggle('rot-related', Boolean(!isExpanded && isRelated));
         }
-        
+
         // Update pulse effect
         const pulseElement = nodeElement.querySelector('.rot-pulse');
         if (pulseElement) {
-          if (isPulsing) {
-            pulseElement.classList.add('rot-pulse-active');
-          } else {
-            pulseElement.classList.remove('rot-pulse-active');
-          }
+          pulseElement.classList.toggle('rot-pulse-active', Boolean(isPulsing));
         }
-        
+
         // Update title
         const titleElement = nodeElement.querySelector('.rot-node-title');
         if (titleElement) {
-          titleElement.className = isExpanded ? 'rot-node-title rot-title-expanded' : 'rot-node-title';
-        }
-        
-        // Show/hide card
-        const cardElement = nodeElement.querySelector('.rot-node-card');
-        if (cardElement) {
-          if (isExpanded) {
-            cardElement.style.display = 'block';
-          } else {
-            cardElement.style.display = 'none';
-          }
+          titleElement.classList.toggle('rot-title-expanded', Boolean(isExpanded));
         }
       }
     });
+
+    // Render/update the centered detail card for the selected item only
+    this.updateDetailCard();
+  }
+
+  updateDetailCard() {
+    const cardHost = this.container.querySelector('#rot-detail-card');
+    if (!cardHost) return;
+
+    const activeItem = this.activeNodeId ? this.data.find((d) => d.id === this.activeNodeId) : null;
+    if (!activeItem) {
+      cardHost.style.display = 'none';
+      cardHost.innerHTML = '';
+      return;
+    }
+
+    cardHost.innerHTML = `
+      <button type="button" class="rot-card-close" aria-label="Close skill details">&times;</button>
+      <div class="rot-card-header">
+        <span class="rot-card-badge ${this.getStatusStyles(activeItem.status)}">
+          ${activeItem.status === "completed" ? "COMPLETE" : activeItem.status === "in-progress" ? "IN PROGRESS" : "PENDING"}
+        </span>
+        <span class="rot-card-date">${activeItem.date}</span>
+      </div>
+      <div class="rot-card-title">${activeItem.title}</div>
+      <div class="rot-card-content">${activeItem.content}</div>
+      <div class="rot-card-energy">
+        <div class="rot-energy-label">
+          <svg class="rot-energy-icon" xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v10l4-2" />
+            <path d="M12 22c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8z" />
+          </svg>
+          Energy Level
+        </div>
+        <span class="rot-energy-value">${activeItem.energy}%</span>
+        <div class="rot-energy-bar">
+          <div class="rot-energy-fill" style="width: ${activeItem.energy}%"></div>
+        </div>
+      </div>
+      ${activeItem.relatedIds.length > 0 ? `
+        <div class="rot-card-related">
+          <div class="rot-related-label">Related Items</div>
+          <div class="rot-related-items">
+            ${activeItem.relatedIds.map(relatedId => {
+              const relatedItem = this.data.find(i => i.id === relatedId);
+              return relatedItem ? `<button type="button" class="rot-related-item" data-related-id="${relatedItem.id}">${relatedItem.title}</button>` : '';
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `;
+    cardHost.style.display = 'block';
   }
 
   render() {
@@ -233,7 +272,7 @@ class RadialOrbitalTimeline {
             <div class="rot-orbit-ring"></div>
             
             <!-- Nodes -->
-            ${this.data.map((item, index) => {
+            ${this.data.map((item) => {
               return `
                 <div class="rot-node" data-id="${item.id}" id="rot-node-${item.id}">
                   <!-- Pulse Effect -->
@@ -241,53 +280,17 @@ class RadialOrbitalTimeline {
                   
                   <!-- Node Circle -->
                   <div class="rot-node-circle" data-lucide-icon="${item.lucideIcon || 'check'}">
-                    <!-- Icon will be initialized with Lucide -->
+                    <!-- Icon initialized here -->
                   </div>
                   
                   <!-- Node Title -->
                   <div class="rot-node-title">${item.title}</div>
-                  
-                  <!-- Node Card (Hidden by default) -->
-                  <div class="rot-node-card">
-                    <div class="rot-card-connector"></div>
-                    <div class="rot-card-header">
-                      <span class="rot-card-badge ${this.getStatusStyles(item.status)}">
-                        ${item.status === "completed" ? "COMPLETE" : item.status === "in-progress" ? "IN PROGRESS" : "PENDING"}
-                      </span>
-                      <span class="rot-card-date">${item.date}</span>
-                    </div>
-                    <div class="rot-card-title">${item.title}</div>
-                    <div class="rot-card-content">${item.content}</div>
-                    
-                    <div class="rot-card-energy">
-                      <div class="rot-energy-label">
-                        <svg class="rot-energy-icon" xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M12 2v10l4-2" />
-                          <path d="M12 22c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8z" />
-                        </svg>
-                        Energy Level
-                      </div>
-                      <span class="rot-energy-value">${item.energy}%</span>
-                      <div class="rot-energy-bar">
-                        <div class="rot-energy-fill" style="width: ${item.energy}%"></div>
-                      </div>
-                    </div>
-                    
-                    ${item.relatedIds.length > 0 ? `
-                      <div class="rot-card-related">
-                        <div class="rot-related-label">Related Items</div>
-                        <div class="rot-related-items">
-                          ${item.relatedIds.map(relatedId => {
-                            const relatedItem = this.data.find(i => i.id === relatedId);
-                            return relatedItem ? `<span class="rot-related-item">${relatedItem.title}</span>` : '';
-                          }).join('')}
-                        </div>
-                      </div>
-                    ` : ''}
-                  </div>
                 </div>
               `;
             }).join('')}
+
+            <!-- Centered Detail Card -->
+            <div class="rot-node-card rot-detail-card" id="rot-detail-card"></div>
           </div>
         </div>
       </div>
@@ -306,13 +309,34 @@ class RadialOrbitalTimeline {
     
     // Add event listeners
     this.container.addEventListener('click', (e) => {
-      // Handle clicks on nodes
+      const closeBtn = e.target.closest('.rot-card-close');
+      if (closeBtn) {
+        e.stopPropagation();
+        this.expandedItems = {};
+        this.activeNodeId = null;
+        this.pulseEffect = {};
+        this.autoRotate = true;
+        this.updateNodePositions();
+        return;
+      }
+
+      const relatedBtn = e.target.closest('[data-related-id]');
+      if (relatedBtn) {
+        e.stopPropagation();
+        const relatedId = parseInt(relatedBtn.getAttribute('data-related-id'), 10);
+        if (!Number.isNaN(relatedId)) {
+          this.expandedItems[relatedId] = false;
+          this.toggleItem(relatedId);
+        }
+        return;
+      }
+
       const nodeElement = e.target.closest('.rot-node');
       if (nodeElement) {
         e.stopPropagation();
-        const nodeId = parseInt(nodeElement.getAttribute('data-id'));
+        const nodeId = parseInt(nodeElement.getAttribute('data-id'), 10);
         this.toggleItem(nodeId);
-      } else if (e.target === this.container || e.target === this.orbitRef) {
+      } else {
         this.handleContainerClick(e);
       }
     });
