@@ -124,11 +124,14 @@
 }
 
 .testimonials-marquee-track {
+  --marquee-gap: 1.5rem;
   display: flex;
-  gap: 1.5rem;
+  width: max-content;
+  gap: var(--marquee-gap);
   flex-shrink: 0;
   animation: marquee 40s linear infinite;
   align-items: stretch;
+  will-change: transform;
 }
 
 /* Mobile optimization for marquee */
@@ -142,7 +145,7 @@
   }
   
   .testimonials-marquee-track {
-    gap: 1rem;
+    --marquee-gap: 1rem;
     animation-duration: 30s;
   }
   
@@ -163,7 +166,7 @@
   }
   
   .testimonials-marquee-track {
-    gap: 0.75rem;
+    --marquee-gap: 0.75rem;
     animation-duration: 25s;
   }
   
@@ -199,7 +202,7 @@
   }
   
   .testimonials-marquee-track {
-    gap: 0.5rem;
+    --marquee-gap: 0.5rem;
     animation-duration: 20s;
   }
   
@@ -235,7 +238,7 @@
     transform: translateX(0);
   }
   to {
-    transform: translateX(calc(-100% - 1rem));
+    transform: translateX(calc(-50% - (var(--marquee-gap) / 2)));
   }
 }
 
