@@ -1,0 +1,319 @@
+/* Filesystem Item & Side Projects Explorer Styles */
+
+.fs-explorer {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(10, 10, 12, 0.94) 100%);
+  overflow: hidden;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85);
+}
+
+.fs-explorer *,
+.fs-explorer *::before,
+.fs-explorer *::after {
+  box-sizing: border-box;
+}
+
+.fs-tree-pane {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  min-width: 0;
+}
+
+.fs-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.fs-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.fs-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.fs-path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+  color: #9ca3af;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-toggle-all {
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d1d5db;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.fs-toggle-all:hover {
+  border-color: rgba(14, 165, 233, 0.6);
+  background: rgba(14, 165, 233, 0.12);
+  color: #ffffff;
+}
+
+.fs-tree-scroll {
+  padding: 1rem 1rem 1.25rem;
+  min-height: 350px;
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+.fs-list,
+.fs-children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fs-children {
+  padding-left: 1.5rem;
+  overflow: hidden;
+  transition: height 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fs-node-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #e5e7eb;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  transition: background-color 0.18s ease, color 0.18s ease;
+  user-select: none;
+}
+
+.fs-node-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.fs-node-row.is-selected {
+  background: rgba(14, 165, 233, 0.14);
+  color: #ffffff;
+}
+
+.fs-chevron-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  margin: -4px 0 -4px -4px;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.fs-chevron-btn:hover {
+  color: #e5e7eb;
+}
+
+.fs-chevron-icon {
+  display: flex;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fs-item.is-open > .fs-node-row .fs-chevron-icon {
+  transform: rotate(90deg);
+}
+
+.fs-folder-icon {
+  width: 20px;
+  height: 20px;
+  color: #0ea5e9;
+  fill: #0ea5e9;
+  flex-shrink: 0;
+}
+
+.fs-file-icon {
+  width: 19px;
+  height: 19px;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.fs-leaf-indent {
+  margin-left: 20px;
+}
+
+.fs-node-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Detail Preview Pane */
+.fs-detail-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem 1.75rem;
+  background: rgba(255, 255, 255, 0.015);
+  min-width: 0;
+}
+
+.fs-detail-crumb {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  color: #38bdf8;
+  margin-bottom: 1.15rem;
+  word-break: break-word;
+}
+
+.fs-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.fs-detail-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.fs-detail-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.fs-detail-pane h3.fs-detail-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.fs-detail-tag {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: #9ca3af;
+  line-height: 1.4;
+}
+
+.fs-detail-desc {
+  margin: 0.9rem 0 1.25rem;
+  font-size: 0.94rem;
+  color: #cbd5e1;
+  line-height: 1.65;
+}
+
+.fs-detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.35rem;
+}
+
+.fs-detail-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+}
+
+.fs-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fs-detail-hint {
+  font-size: 0.8rem;
+  color: #71717a;
+}
+
+.fs-detail-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(14, 165, 233, 0.5);
+  background: rgba(14, 165, 233, 0.14);
+  color: #f8fafc;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.fs-detail-btn:hover {
+  background: rgba(14, 165, 233, 0.24);
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 860px) {
+  .fs-explorer {
+    grid-template-columns: 1fr;
+  }
+
+  .fs-tree-pane {
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .fs-tree-scroll {
+    min-height: 240px;
+    max-height: 320px;
+  }
+
+  .fs-detail-pane {
+    padding: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-children,
+  .fs-chevron-icon {
+    transition: none;
+  }
+}

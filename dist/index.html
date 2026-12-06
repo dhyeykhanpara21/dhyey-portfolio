@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="/styles/3d-pin.css" />
   <link rel="stylesheet" href="/styles/testimonials-marquee.css" />
   <link rel="stylesheet" href="/components/ui/frosted-folder-lookbook.css" />
+  <link rel="stylesheet" href="/components/ui/connoisseur-stack-interactor.css" />
+  <link rel="stylesheet" href="/components/ui/filesystem-item.css" />
   <link rel="stylesheet" href="/components/ui/liquid-glass-tab-bar.css" />
   <meta property="og:title" content="Portfolio | Computer Engineer · Full‑Stack Developer" />
   <meta property="og:description" content="Certificate-centric portfolio with projects, skills, and experience." />
@@ -262,19 +264,16 @@ Whether collaborating with a team or working independently, I bring a balance of
       </div>
     </section>
 
-    <!-- Work Section -->
-    <section class="content-section">
-      <div class="container">
-        <h2 class="section-title">Work</h2>
-        <div id="projectGrid" class="grid grid-1"></div>
-      </div>
+    <!-- Featured Work Stack Interactor -->
+    <section class="csi-section" id="work" aria-label="Featured Work">
+      <div id="connoisseur-stack-interactor"></div>
     </section>
 
     <!-- Side Projects -->
-    <section class="content-section">
+    <section class="content-section" id="side-projects">
       <div class="container">
         <h2 class="section-title">Side Projects</h2>
-        <div id="sideProjectsList" class="side-projects-list"></div>
+        <div id="sideProjectsFilesystem"></div>
       </div>
     </section>
 
@@ -731,6 +730,9 @@ Whether collaborating with a team or working independently, I bring a balance of
   <script src="/scripts/main.js"></script>
   <script src="/scripts/glowing-effect.js"></script>
   <script src="/components/ui/frosted-folder-lookbook.js"></script>
+  <script src="/scripts/gsap.min.js"></script>
+  <script src="/components/ui/connoisseur-stack-interactor.js"></script>
+  <script src="/components/ui/filesystem-item.js"></script>
   <script src="/components/ui/liquid-glass-tab-bar.js"></script>
 </body>
 </html>
