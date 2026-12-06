@@ -132,6 +132,25 @@ window.addEventListener('DOMContentLoaded', () => {
     currentDayElement.textContent = days[today.getDay()];
   }
 
+  // Interactive hero atmospheric light tracking
+  const heroSection = qs('#heroSection');
+  const heroBioCard = qs('.hero-bio-card');
+  if (heroSection) {
+    heroSection.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = heroSection.getBoundingClientRect();
+      const xPct = (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%';
+      const yPct = (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%';
+      heroSection.style.setProperty('--hx', xPct);
+      heroSection.style.setProperty('--hy', yPct);
+      if (heroBioCard) {
+        const br = heroBioCard.getBoundingClientRect();
+        heroBioCard.style.setProperty('--bx', (e.clientX - br.left).toFixed(1) + 'px');
+        heroBioCard.style.setProperty('--by', (e.clientY - br.top).toFixed(1) + 'px');
+      }
+    });
+  }
+
   // Initialize side project modals after a short delay to ensure rendering
   setTimeout(initializeSideProjectModals, 100);
 });

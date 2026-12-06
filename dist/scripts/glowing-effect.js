@@ -20,6 +20,7 @@ class GlowingEffect {
 
     this.lastPosition = { x: 0, y: 0 };
     this.animationFrameId = null;
+    this.angleRafId = null;
     this.currentAngle = 0;
     this.targetAngle = 0;
     this.animationStartTime = null;
@@ -75,17 +76,18 @@ class GlowingEffect {
           #000,
           #000 5%
         )`
-      : `radial-gradient(circle, #ffffff 10%, #ffffff00 20%),
-         radial-gradient(circle at 40% 40%, #e0e0e0 5%, #e0e0e000 15%),
-         radial-gradient(circle at 60% 60%, #c0c0c0 10%, #c0c0c000 20%),
-         radial-gradient(circle at 40% 60%, #a0a0a0 10%, #a0a0a000 20%),
+      : `radial-gradient(circle, #ec4899 10%, #ec489900 20%),
+         radial-gradient(circle at 40% 40%, #f59e0b 5%, #f59e0b00 15%),
+         radial-gradient(circle at 60% 60%, #22c55e 10%, #22c55e00 20%),
+         radial-gradient(circle at 40% 60%, #38bdf8 10%, #38bdf800 20%),
          repeating-conic-gradient(
            from 236.84deg at 50% 50%,
-           #ffffff 0%,
-           #e0e0e0 5%,
-           #c0c0c0 10%,
-           #a0a0a0 15%,
-           #ffffff 20%
+           #ec4899 0%,
+           #f59e0b 5%,
+           #22c55e 10%,
+           #38bdf8 15%,
+           #8b5cf6 18%,
+           #ec4899 20%
          )`;
 
     this.glowContainer.style.setProperty('--blur', `${this.options.blur}px`);
@@ -179,6 +181,10 @@ class GlowingEffect {
   }
 
   animateAngle() {
+    if (this.angleRafId) {
+      cancelAnimationFrame(this.angleRafId);
+      this.angleRafId = null;
+    }
     const angleDiff = ((this.targetAngle - this.currentAngle + 180) % 360) - 180;
     const newTargetAngle = this.currentAngle + angleDiff;
 
@@ -196,11 +202,13 @@ class GlowingEffect {
       this.glowContainer.style.setProperty('--start', String(this.currentAngle));
 
       if (progress < 1) {
-        requestAnimationFrame(animate);
+        this.angleRafId = requestAnimationFrame(animate);
+      } else {
+        this.angleRafId = null;
       }
     };
 
-    requestAnimationFrame(animate);
+    this.angleRafId = requestAnimationFrame(animate);
   }
 
   // Cubic bezier easing function
@@ -215,6 +223,9 @@ class GlowingEffect {
   destroy() {
     if (this.animationFrameId) {
       cancelAnimationFrame(this.animationFrameId);
+    }
+    if (this.angleRafId) {
+      cancelAnimationFrame(this.angleRafId);
     }
 
     document.body.removeEventListener('pointermove', this.handlePointerMove);
