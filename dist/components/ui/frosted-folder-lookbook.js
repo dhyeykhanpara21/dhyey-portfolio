@@ -2,12 +2,42 @@
 // Vanilla JavaScript implementation of the interactive translucent folder & lookbook spread
 
 (function () {
-  const SITE = 'https://kedhar-components.pages.dev/frosted-folder-lookbook/';
   const DEFAULT_SHEETS = [
-    { image: SITE + 'look-1.webp', alt: 'Model in an oversized slate shell jacket', code: 'Look 01', title: 'Shell Jacket', detail: 'Slate ripstop' },
-    { image: SITE + 'look-2.webp', alt: 'Model seated in a pale blue knit and wide trousers', code: 'Look 02', title: 'Ice Knit', detail: 'Brushed merino' },
-    { image: SITE + 'look-3.webp', alt: 'Black cargo trousers with straps, mid stride', code: 'Look 03', title: 'Strap Cargo', detail: 'Matte nylon' },
-    { image: SITE + 'look-4.webp', alt: 'Model in a long translucent teal raincoat', code: 'Look 04', title: 'Rain Coat', detail: 'Frosted teal' },
+    {
+      image: '/assets/services/fullstack.jpg',
+      alt: 'Dark glass monolith and modular components representing Full-Stack Development',
+      code: 'SVC 01',
+      title: 'Full-Stack Dev',
+      detail: 'React, Django & Node.js',
+    },
+    {
+      image: '/assets/services/uiux.jpg',
+      alt: 'Layered frosted glass interface cards representing UI/UX Design',
+      code: 'SVC 02',
+      title: 'UI/UX Design',
+      detail: 'Design systems & flows',
+    },
+    {
+      image: '/assets/services/cloud.jpg',
+      alt: 'Interconnected translucent cloud cubes representing Cloud Solutions',
+      code: 'SVC 03',
+      title: 'Cloud Solutions',
+      detail: 'AWS, GCP & scaling',
+    },
+    {
+      image: '/assets/services/devsecops.jpg',
+      alt: 'Server blades and pipeline rings representing DevSecOps Automation',
+      code: 'SVC 04',
+      title: 'DevSecOps',
+      detail: 'Docker, CI/CD & Linux',
+    },
+    {
+      image: '/assets/services/security.jpg',
+      alt: 'Obsidian and glass shield prism representing App Security',
+      code: 'SVC 05',
+      title: 'App Security',
+      detail: 'Audits, auth & ML defense',
+    },
   ];
 
   const ASPECT = 0.75;
@@ -23,13 +53,14 @@
   ];
 
   const STACK = [
-    { dx: -0.02, r: -2.2 },
+    { dx: -0.025, r: -2.4 },
     { dx: 0.025, r: 1.4 },
     { dx: -0.01, r: -0.8 },
-    { dx: 0.015, r: 0.6 },
+    { dx: 0.015, r: 0.7 },
+    { dx: -0.005, r: 1.9 },
   ];
 
-  const SPREAD_R = [-3, 1.6, -1.4, 2.8];
+  const SPREAD_R = [-3, 1.6, -1.4, 2.8, -1.8];
 
   function layoutFor(W, H, n) {
     const compact = W < 700;
@@ -52,11 +83,14 @@
     const rows = Math.ceil(Math.max(1, n) / cols);
     const gap = Math.max(12, Math.round(fw * 0.06));
     const turn = Math.sin(((compact ? 1.5 : 3) * Math.PI) / 180) * (PRINT_RATIO / 2);
+    const compactHBound = rows > 2
+      ? (areaH * 0.92 - gap * (rows - 1)) / rows / PRINT_RATIO
+      : (fh * 1.1 - gap * (rows - 1)) / rows / PRINT_RATIO;
     const pw = Math.floor(
       Math.min(
         (W - g * 2 - gap * (cols - 1)) / (cols + turn * 2),
         fw * 0.66,
-        compact ? (fh * 1.1 - gap * (rows - 1)) / rows / PRINT_RATIO : fw
+        compact ? compactHBound : fw
       )
     );
     const ph = Math.round(pw * PRINT_RATIO);
@@ -69,7 +103,7 @@
       cards.push({
         x: W / 2 + (c - (inRow - 1) / 2) * (pw + gap),
         y: cy + (r - (rows - 1) / 2) * (ph + gap),
-        r: compact ? SPREAD_R[i % 4] * 0.5 : SPREAD_R[i % 4],
+        r: compact ? SPREAD_R[i % SPREAD_R.length] * 0.5 : SPREAD_R[i % SPREAD_R.length],
       });
     }
 
@@ -163,7 +197,7 @@
 
     const prints = [];
     for (let i = 0; i < L.n; i++) {
-      const k = STACK[i % 4];
+      const k = STACK[i % STACK.length];
       const p = S.prints[i];
       const pc = clamp01(p);
       const hx = bx + L.fw * (0.535 + k.dx);
@@ -218,15 +252,15 @@
     }
 
     const opts = options || {};
-    const title = opts.title !== undefined ? opts.title : 'File 01';
-    const subtitle = opts.subtitle !== undefined ? opts.subtitle : 'Capsule wardrobe lookbook';
-    const line = opts.line !== undefined ? opts.line : 'Studio archive \u00b7 2027';
-    const footer = opts.footer !== undefined ? opts.footer : 'Handle with care';
-    const wordmark = opts.wordmark !== undefined ? opts.wordmark : 'Folio';
-    const sheets = (opts.sheets || DEFAULT_SHEETS).slice(0, 4);
+    const title = opts.title !== undefined ? opts.title : 'Services';
+    const subtitle = opts.subtitle !== undefined ? opts.subtitle : 'Full-Stack \u00b7 Cloud \u00b7 Security';
+    const line = opts.line !== undefined ? opts.line : 'Dhyey Khanpara \u00b7 2026';
+    const footer = opts.footer !== undefined ? opts.footer : 'Available for work';
+    const wordmark = opts.wordmark !== undefined ? opts.wordmark : 'Dhyey';
+    const sheets = (opts.sheets || DEFAULT_SHEETS).slice(0, 5);
     const n = sheets.length;
-    const openLabel = opts.openLabel || 'Open file';
-    const closeLabel = opts.closeLabel || 'Close file';
+    const openLabel = opts.openLabel || 'Scroll to open';
+    const closeLabel = opts.closeLabel || 'Scroll to close';
     const tint = opts.tint || '#62c8d4';
     const paper = opts.paper || '#f3f7f9';
     const background = opts.background || '#000000';
@@ -312,9 +346,6 @@
       el.setAttribute('role', 'group');
       el.setAttribute('aria-label', (sh.code ? sh.code + ': ' : '') + sh.title);
       el.setAttribute('aria-hidden', String(!state.open));
-      el.addEventListener('click', (e) => {
-        if (state.open) e.stopPropagation();
-      });
 
       const inner = document.createElement('div');
       inner.className = 'ffl-in';
@@ -427,7 +458,7 @@
               { id: uid + 'f', x: '-8%', y: '-30%', width: '116%', height: '160%', colorInterpolationFilters: 'sRGB' },
               [
                 svgEl('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.016 0.03', numOctaves: '2', seed: '4', result: 'n' }),
-                svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: '24', xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }),
+                svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: '16', xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }),
                 svgEl('feGaussianBlur', { in: 'd', stdDeviation: '1.5', result: 'b' }),
                 svgEl('feColorMatrix', { in: 'b', type: 'matrix', values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6', result: 'goo' }),
                 svgEl('feGaussianBlur', { in: 'goo', stdDeviation: '1.6', result: 'h' }),
@@ -447,15 +478,15 @@
               x: '150',
               y: '60',
               'text-anchor': 'middle',
-              textLength: '270',
+              textLength: '220',
               lengthAdjust: 'spacingAndGlyphs',
               'font-family': "'Arial Black','Helvetica Neue',Impact,system-ui,sans-serif",
               'font-weight': '900',
               'font-style': 'italic',
-              'font-size': '60',
+              'font-size': '56',
               fill: 'none',
               stroke: 'url(#' + uid + 'c)',
-              'stroke-width': '4.6',
+              'stroke-width': '3.6',
               'stroke-linejoin': 'round',
               filter: 'url(#' + uid + 'f)',
             },
@@ -532,18 +563,17 @@
     bclipSvg.style.transformOrigin = '80% 50%';
     shell.appendChild(bclipSvg);
 
-    const hintBtn = document.createElement('button');
-    hintBtn.type = 'button';
-    hintBtn.className = 'ffl-hint';
-    hintBtn.style.bottom = '18px';
-    hintBtn.style.height = HINT_H + 'px';
-    hintBtn.setAttribute('aria-expanded', String(state.open));
+    const hintEl = document.createElement('div');
+    hintEl.className = 'ffl-hint';
+    hintEl.style.bottom = '18px';
+    hintEl.style.height = HINT_H + 'px';
+    hintEl.setAttribute('aria-live', 'polite');
     const hintDot = document.createElement('i');
     hintDot.setAttribute('aria-hidden', 'true');
     const hintText = document.createTextNode(state.open ? closeLabel : openLabel);
-    hintBtn.appendChild(hintDot);
-    hintBtn.appendChild(hintText);
-    root.appendChild(hintBtn);
+    hintEl.appendChild(hintDot);
+    hintEl.appendChild(hintText);
+    root.appendChild(hintEl);
 
     container.innerHTML = '';
     container.appendChild(root);
@@ -633,9 +663,10 @@
       bclipSvg.style.marginLeft = (fw - bcW * (104 / 120)) + 'px';
       bclipSvg.style.marginTop = (fh * 0.415 - bcW * (32 / 120)) + 'px';
 
-      hintBtn.style.bottom = lay.vp + 'px';
+      hintEl.style.bottom = lay.vp + 'px';
       rig.style.visibility = 'visible';
       paint();
+      updateFromScroll();
     }
 
     function kick() {
@@ -686,16 +717,24 @@
       state.open = to;
       if (to) state.hover = 0;
       root.classList.toggle('ffl-open', to);
-      hintBtn.setAttribute('aria-expanded', String(to));
       hintText.nodeValue = to ? closeLabel : openLabel;
       sheetEls.forEach((el) => el.setAttribute('aria-hidden', String(!to)));
       if (onOpenChange) onOpenChange(to);
       kick();
     }
 
-    const onKeyDown = (e) => {
-      if (state.open && e.key === 'Escape') toggle(false);
-    };
+    function updateFromScroll() {
+      const track = container.closest('.frosted-folder-section') || container.parentElement || root;
+      const r = track.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      if (!state.open) {
+        if (r.top <= vh * 0.32 && r.bottom >= vh * 0.78) {
+          toggle(true);
+        }
+      } else if (r.top > vh * 0.44 || r.bottom < vh * 0.66) {
+        toggle(false);
+      }
+    }
 
     const onPointerMove = (e) => {
       if (e.pointerType !== 'mouse' || state.reduced) return;
@@ -724,16 +763,14 @@
       kick();
     };
 
-    const onShellClick = () => toggle();
-    const onHintClick = () => toggle();
+    const onScroll = () => updateFromScroll();
 
     root.addEventListener('pointermove', onPointerMove);
     root.addEventListener('pointerleave', onPointerLeave);
     shell.addEventListener('pointerenter', onShellEnter);
     shell.addEventListener('pointerleave', onShellLeave);
-    shell.addEventListener('click', onShellClick);
-    hintBtn.addEventListener('click', onHintClick);
-    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     state.reduced = mq.matches;
@@ -753,13 +790,12 @@
     const destroy = () => {
       ro.disconnect();
       mq.removeEventListener('change', onMq);
-      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       root.removeEventListener('pointermove', onPointerMove);
       root.removeEventListener('pointerleave', onPointerLeave);
       shell.removeEventListener('pointerenter', onShellEnter);
       shell.removeEventListener('pointerleave', onShellLeave);
-      shell.removeEventListener('click', onShellClick);
-      hintBtn.removeEventListener('click', onHintClick);
       cancelAnimationFrame(state.raf);
       state.raf = 0;
     };

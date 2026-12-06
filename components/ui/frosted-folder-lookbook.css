@@ -44,7 +44,7 @@
   left: 0;
   top: 0;
   perspective: 2600px;
-  cursor: pointer;
+  cursor: default;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -347,7 +347,7 @@
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
 }
 
-.ffl-root button.ffl-hint {
+.ffl-root .ffl-hint {
   position: absolute;
   left: 0;
   right: 0;
@@ -359,7 +359,8 @@
   padding: 0 14px;
   border: 0;
   background: none;
-  cursor: pointer;
+  pointer-events: none;
+  user-select: none;
   color: rgba(223, 243, 246, 0.62);
   font: inherit;
   font-size: 10px;
@@ -368,15 +369,6 @@
   text-transform: uppercase;
   border-radius: 999px;
   transition: color 0.25s;
-}
-
-.ffl-root button.ffl-hint:hover {
-  color: #f1fbfc;
-}
-
-.ffl-root button.ffl-hint:focus-visible {
-  outline: 1px solid color-mix(in srgb, var(--ffl-tint) 80%, #fff);
-  outline-offset: 2px;
 }
 
 .ffl-hint i {
@@ -389,14 +381,32 @@
 }
 
 .frosted-folder-section {
+  box-sizing: border-box;
+  position: relative;
   width: 100%;
-  padding: 1rem 0 0;
+  min-height: 185svh;
+  padding: 0;
   background: var(--bg-primary, #000000);
+}
+
+.frosted-folder-section > #frosted-folder-lookbook {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 769px) {
+  .frosted-folder-section {
+    padding-left: 96px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ffl-in,
-  .ffl-root button.ffl-hint {
+  .ffl-root .ffl-hint {
     transition: none;
   }
 
