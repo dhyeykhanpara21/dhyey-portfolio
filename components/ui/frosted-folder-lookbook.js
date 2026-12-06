@@ -64,8 +64,8 @@
 
   function layoutFor(W, H, n) {
     const compact = W < 700;
-    const g = compact ? 16 : W < 1100 ? 40 : 56;
-    const vp = compact ? 18 : 28;
+    const g = compact ? 12 : W < 1100 ? 40 : 56;
+    const vp = compact ? 12 : 28;
     const cy = (H - vp - HINT_H) / 2;
     const areaH = cy * 2 - vp * 2;
     const fh = Math.max(
@@ -81,10 +81,10 @@
 
     const cols = compact ? 2 : Math.max(1, n);
     const rows = Math.ceil(Math.max(1, n) / cols);
-    const gap = Math.max(12, Math.round(fw * 0.06));
+    const gap = compact ? 10 : Math.max(12, Math.round(fw * 0.06));
     const turn = Math.sin(((compact ? 1.5 : 3) * Math.PI) / 180) * (PRINT_RATIO / 2);
     const compactHBound = rows > 2
-      ? (areaH * 0.92 - gap * (rows - 1)) / rows / PRINT_RATIO
+      ? (areaH * 0.96 - gap * (rows - 1)) / rows / PRINT_RATIO
       : (fh * 1.1 - gap * (rows - 1)) / rows / PRINT_RATIO;
     const pw = Math.floor(
       Math.min(
@@ -111,7 +111,9 @@
     const jaw = { x: closed.x + fw - (bcW * 8) / 120, y: closed.y + fh * 0.415 };
     const hintTop = H - vp - HINT_H;
     const rest = compact
-      ? { x: W / 2 + fw * 0.3, y: closed.y + fh + (hintTop - closed.y - fh) * 0.52, r: -16 }
+      ? n > 4
+        ? { x: W - g - bcW * 0.55, y: hintTop - bcW * 0.22, r: -16 }
+        : { x: W / 2 + fw * 0.3, y: closed.y + fh + (hintTop - closed.y - fh) * 0.52, r: -16 }
       : { x: jaw.x + fw * 0.43 + bcW * 0.92, y: closed.y + fh * 0.97, r: 18 };
     const via = compact
       ? { x: jaw.x + bcW * 0.55, y: jaw.y + (rest.y - jaw.y) * 0.35 }
@@ -266,7 +268,7 @@
     const background = opts.background || '#000000';
     const defaultOpen = Boolean(opts.defaultOpen);
     const onOpenChange = typeof opts.onOpenChange === 'function' ? opts.onOpenChange : null;
-    const height = opts.height || 'clamp(520px, 76svh, 740px)';
+    const height = opts.height || 'clamp(560px, 84svh, 760px)';
     const className = opts.className || '';
     const uid = 'ffl' + (++uidSeq);
 
@@ -640,10 +642,11 @@
       const pcH = fh * 0.17;
       const bcW = lay.bcW;
 
+      root.classList.toggle('ffl-compact', lay.compact);
       root.style.setProperty('--ffl-t', Math.max(11, Math.min(19, fw * 0.031)).toFixed(2) + 'px');
       root.style.setProperty('--ffl-s', Math.max(7, Math.min(10.5, fw * 0.0165)).toFixed(2) + 'px');
-      root.style.setProperty('--ffl-c', Math.max(9.5, Math.min(13, pw * 0.056)).toFixed(2) + 'px');
-      root.style.setProperty('--ffl-m', Math.max(6, Math.round(pw * 0.05)) + 'px');
+      root.style.setProperty('--ffl-c', (lay.compact ? Math.max(8, Math.min(11.5, pw * 0.068)) : Math.max(9.5, Math.min(13, pw * 0.056))).toFixed(2) + 'px');
+      root.style.setProperty('--ffl-m', Math.max(5, Math.round(pw * 0.048)) + 'px');
 
       shell.style.width = fw + 'px';
       shell.style.height = fh + 'px';

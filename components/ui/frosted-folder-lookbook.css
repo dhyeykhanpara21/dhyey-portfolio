@@ -118,6 +118,7 @@
   padding: var(--ffl-m);
   background: var(--ffl-paper);
   border-radius: 2px;
+  overflow: hidden;
   box-shadow:
     0 0 0 1px rgba(10, 40, 50, 0.16),
     0 10px 24px -10px rgba(0, 0, 0, 0.62);
@@ -145,20 +146,24 @@
 .ffl-cap {
   flex: none;
   display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 6px;
   row-gap: 3px;
   align-items: baseline;
   padding-top: var(--ffl-m);
   color: #10242b;
   font-size: var(--ffl-c);
   line-height: 1.25;
+  min-width: 0;
 }
 
 .ffl-name {
   font-weight: 600;
   letter-spacing: -0.005em;
+  min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ffl-code {
@@ -174,6 +179,28 @@
   font-size: 0.86em;
   color: #5d7077;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ffl-compact .ffl-cap {
+  column-gap: 4px;
+  row-gap: 2px;
+}
+
+.ffl-compact .ffl-name {
+  font-size: 0.94em;
+}
+
+.ffl-compact .ffl-code {
+  font-size: 0.68em;
+  letter-spacing: 0.05em;
+}
+
+.ffl-compact .ffl-det {
+  font-size: 0.78em;
+  white-space: normal;
+  line-height: 1.2;
 }
 
 .ffl-open .ffl-sheet:hover .ffl-in {
