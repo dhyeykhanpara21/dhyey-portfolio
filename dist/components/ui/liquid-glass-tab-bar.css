@@ -1,0 +1,147 @@
+/* Liquid Glass Tab Bar — Sidebar Effect */
+/* Enhances .sidebar in place without altering its fixed left position or layout */
+
+.sidebar.lgt-sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 24, 28, 0.78) 0%,
+    rgba(10, 10, 12, 0.86) 50%,
+    rgba(16, 18, 22, 0.82) 100%
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  backdrop-filter: blur(22px) saturate(1.45);
+  border: 1px solid rgba(236, 240, 242, 0.14);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.75),
+    0 8px 24px -8px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+  isolation: isolate;
+}
+
+.sidebar.lgt-sidebar .sidebar-item {
+  position: relative;
+  z-index: 2;
+  background-color: transparent;
+  color: #6b727a;
+  transition: color 0.24s ease, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sidebar.lgt-sidebar .sidebar-item:hover,
+.sidebar.lgt-sidebar .sidebar-item.active {
+  background-color: transparent;
+}
+
+.sidebar.lgt-sidebar .sidebar-item svg {
+  transition: color 0.24s ease, filter 0.24s ease, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sidebar.lgt-sidebar .sidebar-item.lgt-focused,
+.sidebar.lgt-sidebar:not(.lgt-hovering) .sidebar-item.active {
+  color: #ffffff;
+}
+
+.sidebar.lgt-sidebar .sidebar-item.lgt-focused svg,
+.sidebar.lgt-sidebar:not(.lgt-hovering) .sidebar-item.active svg {
+  color: #ffffff;
+  filter:
+    drop-shadow(0 0 3px rgba(255, 255, 255, 0.9))
+    drop-shadow(0 0 10px rgba(170, 205, 255, 0.45));
+  transform: scale(1.06);
+}
+
+.sidebar.lgt-sidebar .sidebar-item.lgt-focused span,
+.sidebar.lgt-sidebar:not(.lgt-hovering) .sidebar-item.active span {
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+}
+
+/* Sliding Liquid Glass Lens */
+.lgt-lens {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 0;
+  height: 44px;
+  border-radius: 21px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 12px 28px -6px rgba(0, 0, 0, 0.72),
+    0 0 20px rgba(95, 145, 255, 0.14);
+  transition: opacity 0.22s ease, border-radius 0.3s ease;
+  will-change: transform, height;
+}
+
+.sidebar.lgt-sidebar:hover .lgt-lens {
+  border-radius: 16px;
+}
+
+.lgt-lens.lgt-ready {
+  opacity: 1;
+}
+
+.lgt-lens-clip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(12px) saturate(1.55) brightness(1.22);
+  backdrop-filter: blur(12px) saturate(1.55) brightness(1.22);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(210, 222, 235, 0.08) 32%,
+    rgba(165, 180, 200, 0.05) 68%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+}
+
+/* Subtle top/bottom refraction edge tint + blue chromatic fringe */
+.lgt-lens-fringe {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 2.5px 0 3px -1px rgba(70, 120, 255, 0.68),
+    inset -2.5px 0 3px -1px rgba(70, 120, 255, 0.68),
+    inset 0 2px 3px -1px rgba(130, 175, 255, 0.42),
+    inset 0 -2px 3px -1px rgba(130, 175, 255, 0.32);
+}
+
+/* Inner pearlescent atmospheric glow */
+.lgt-lens-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 18px 2px rgba(175, 190, 210, 0.24);
+}
+
+/* Crisp white specular lens rim */
+.lgt-lens-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1.25px rgba(236, 240, 242, 0.54),
+    inset 0 2px 1.5px -0.5px rgba(255, 255, 255, 0.94),
+    inset 0 -1.5px 1px -0.5px rgba(255, 255, 255, 0.56);
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .lgt-lens {
+    left: 6px;
+    right: 6px;
+    border-radius: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar.lgt-sidebar .sidebar-item,
+  .sidebar.lgt-sidebar .sidebar-item svg,
+  .lgt-lens {
+    transition: none;
+  }
+}

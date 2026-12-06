@@ -8,11 +8,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at center, #141824 0%, #0b0d13 65%, #08090d 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  border: none;
   overflow: hidden;
   position: relative;
-  border-radius: 0.75rem;
+  border-radius: 0;
   margin: 2rem 0;
 }
 
