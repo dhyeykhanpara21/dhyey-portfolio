@@ -9,6 +9,7 @@
   <link rel="icon" href="/assets/dhyey profile.jpg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles/main.css" />
   <link rel="stylesheet" href="/components/ui/liquid-glass-tab-bar.css" />
+  <link rel="stylesheet" href="/components/ui/glass-folder-cards.css" />
 </head>
 <body>
   <!-- Loader -->
@@ -144,32 +145,40 @@
     <section class="content-section">
       <div class="container">
         <div class="section-header">
-          <h1>Certificates & Credentials</h1>
-          <p>Professional certifications and achievements from Credly.</p>
+          <h1>Certificates &amp; Credentials</h1>
+          <p>Professional certifications and achievements from Credly, organized by category.</p>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2rem;">
-          <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
-            <div style="flex: 1; min-width: 200px;">
-              <div class="grid gap-2" style="grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));">
-                <button class="filter-btn active" data-filter="all">All</button>
-                <button class="filter-btn" data-filter="Cloud">Cloud</button>
-                <button class="filter-btn" data-filter="Development">Development</button>
-                <button class="filter-btn" data-filter="Security">Security</button>
-                <button class="filter-btn" data-filter="Data">Data</button>
-                <button class="filter-btn" data-filter="AI/ML">AI/ML</button>
-                <button class="filter-btn" data-filter="General">General</button>
-              </div>
-            </div>
-            <div style="flex: 1; min-width: 250px;">
-              <input id="certSearch" type="text" placeholder="Search certificates..." class="input" />
-            </div>
-          </div>
+        <!-- Category Glass Folders Showcase -->
+        <div id="certFoldersShowcase" class="gf-showcase">
+          <div class="gf-dots" aria-hidden="true"></div>
+          <div id="certFoldersGrid" class="gf-grid"></div>
+          <p class="gf-desk-hint">Hover a folder to peek &middot; Click to view all certificates</p>
         </div>
-
-        <div id="certGrid" class="grid grid-3"></div>
       </div>
     </section>
+
+    <!-- Category Certificates Popup Modal -->
+    <div id="certFolderModal" class="cert-modal" role="dialog" aria-modal="true" aria-labelledby="certModalTitle" hidden>
+      <div class="cert-modal-backdrop" data-modal-close></div>
+      <div class="cert-modal-dialog">
+        <header class="cert-modal-header">
+          <div class="cert-cat-title-wrap">
+            <span id="certModalDot" class="cert-cat-dot" aria-hidden="true"></span>
+            <h2 id="certModalTitle" class="cert-cat-title">Category</h2>
+            <span id="certModalCount" class="cert-cat-count">0 certificates</span>
+          </div>
+          <button type="button" class="cert-modal-close" data-modal-close aria-label="Close certificates popup">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <div id="certModalBody" class="cert-modal-body">
+          <div id="certModalGrid" class="cert-modal-grid"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- Footer -->
     <footer>
@@ -211,6 +220,7 @@
   <script src="/scripts/data.js"></script>
   <script src="/scripts/credly-badges-data.js"></script>
   <script src="/scripts/page.js"></script>
+  <script src="/components/ui/glass-folder-cards.js"></script>
   <script src="/scripts/credly-fetch.js"></script>
   <script src="/components/ui/liquid-glass-tab-bar.js"></script>
 </body>

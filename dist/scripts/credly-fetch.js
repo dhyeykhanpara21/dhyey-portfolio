@@ -1,12 +1,22 @@
 // credly-fetch.js
-// Fast Credly badge loader: instant render from cache/snapshot + parallel background sync
+// Fast Credly badge loader + category-segregated Glass Folders & card grids
+
+const CATEGORY_ORDER = ['Cloud', 'Development', 'Security', 'Data', 'AI/ML', 'General'];
+const CATEGORY_FOLDER_THEMES = {
+  Cloud: { art: 'glacier', seed: 3, placement: 'bottom-left', dot: '#38bdf8' },
+  Development: { art: 'aurora', seed: 7, placement: 'top-left', dot: '#f472b6' },
+  Security: { art: 'ember', seed: 11, placement: 'top-right', dot: '#ef4444' },
+  Data: { art: 'verdant', seed: 5, placement: 'bottom-left', dot: '#eab308' },
+  'AI/ML': { art: 'dusk', seed: 9, placement: 'top-left', dot: '#c084fc' },
+  General: { art: 'glacier', seed: 15, placement: 'bottom-left', dot: '#94a3b8' },
+};
 
 class CredlyBadgeFetcher {
   constructor(username) {
     this.username = username;
     this.baseUrl = 'https://www.credly.com/users';
     this.cacheKey = `credly_badges_${username}`;
-    this.cacheTtlMs = 60 * 60 * 1000; // 1 hour
+    this.cacheTtlMs = 60 * 60 * 1000;
   }
 
   getCachedBadges() {
@@ -51,7 +61,6 @@ class CredlyBadgeFetcher {
     return badges;
   }
 
-  // Race direct + proxy sources in parallel so the fastest valid response wins
   async fetchBadges() {
     const targetUrl = `${this.baseUrl}/${this.username}/badges.json`;
     const sources = [
@@ -59,12 +68,12 @@ class CredlyBadgeFetcher {
       { url: targetUrl },
       {
         url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
-        unwrap: (d) => (d && d.contents ? JSON.parse(d.contents) : d)
+        unwrap: (d) => (d && d.contents ? JSON.parse(d.contents) : d),
       },
       {
         url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
-        unwrap: (d) => (d && d.body ? JSON.parse(d.body) : d)
-      }
+        unwrap: (d) => (d && d.body ? JSON.parse(d.body) : d),
+      },
     ];
 
     try {
@@ -85,7 +94,7 @@ class CredlyBadgeFetcher {
       imageUrl: badge.badge_template.image_url,
       description: badge.badge_template.description,
       issuedAt: badge.issued_at,
-      expiresAt: badge.expires_at
+      expiresAt: badge.expires_at,
     };
   }
 
@@ -132,7 +141,7 @@ function credlyCertCard(c) {
           <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.75rem;">${c.org} • ${c.year}</p>
           <span class="badge">${c.category}</span>
         </div>
-        <a href="${c.url}" target="_blank" rel="noopener" class="btn-secondary" style="white-space: nowrap; padding: 0.5rem 1rem; font-size: 0.85rem;">View</a>
+        <a href="${c.url}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="white-space: nowrap; padding: 0.5rem 1rem; font-size: 0.85rem;">View</a>
       </div>
       ${c.imageUrl ? `<div style="margin-top: 1rem;"><img src="${c.imageUrl}" alt="${c.title}" loading="lazy" decoding="async" style="max-width: 100%; height: auto; border-radius: 4px;"></div>` : ''}
       ${c.description ? `<p style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-secondary);">${c.description}</p>` : ''}
@@ -140,61 +149,143 @@ function credlyCertCard(c) {
   `;
 }
 
-function renderCredlyCertificates(list) {
-  const grid = document.getElementById('certGrid');
-  if (!grid) return;
-
-  if (list && list.length > 0) {
-    grid.innerHTML = list.map((c) => credlyCertCard(c)).join('');
-  } else {
-    grid.innerHTML = '<p style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">No certificates or badges match your filter.</p>';
+function groupBadgesByCategory(list) {
+  const groups = new Map();
+  for (const cat of CATEGORY_ORDER) groups.set(cat, []);
+  for (const c of list || []) {
+    const cat = groups.has(c.category) ? c.category : 'General';
+    groups.get(cat).push(c);
   }
+  return [...groups.entries()].filter(([, items]) => items.length > 0);
 }
 
-function renderCertificates(list) {
-  renderCredlyCertificates(list);
-}
+const categoryFolderControllers = new Map();
+let activeModalCategory = null;
 
-function setupCertificateFilters() {
-  const filterBtns = [...document.querySelectorAll('.filter-btn')];
-  const searchInput = document.getElementById('certSearch');
-  if (!filterBtns.length && !searchInput) return;
+function setupCategoryModal() {
+  const modal = document.getElementById('certFolderModal');
+  if (!modal || modal.dataset.bound) return;
+  modal.dataset.bound = 'true';
 
-  let activeFilter = 'all';
-  let searchTerm = '';
-
-  const applyFilters = () => {
-    const source = window.CERTS || [];
-    const filtered = source.filter((c) => {
-      const matchesCat = activeFilter === 'all' || c.category === activeFilter;
-      const matchesText = !searchTerm || [c.title, c.org, c.year, c.category].join(' ').toLowerCase().includes(searchTerm);
-      return matchesCat && matchesText;
-    });
-    renderCertificates(filtered);
-  };
-
-  window.applyCertificateFilters = applyFilters;
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeFilter = btn.dataset.filter || 'all';
-      applyFilters();
-    });
+  modal.querySelectorAll('[data-modal-close]').forEach((el) => {
+    el.addEventListener('click', closeCategoryModal);
   });
 
-  if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
-      searchTerm = e.target.value.trim().toLowerCase();
-      applyFilters();
-    });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) {
+      closeCategoryModal();
+    }
+  });
+}
+
+function closeCategoryModal() {
+  const modal = document.getElementById('certFolderModal');
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  document.body.style.overflow = '';
+  activeModalCategory = null;
+  for (const ctrl of categoryFolderControllers.values()) {
+    ctrl.setOpen(false, true);
   }
+}
+
+function openCategoryModal(category) {
+  const modal = document.getElementById('certFolderModal');
+  const grid = document.getElementById('certModalGrid');
+  const title = document.getElementById('certModalTitle');
+  const count = document.getElementById('certModalCount');
+  const dot = document.getElementById('certModalDot');
+  const body = document.getElementById('certModalBody');
+  if (!modal || !grid) return;
+
+  setupCategoryModal();
+
+  const source = window.CERTS || [];
+  const items = source.filter((c) => (c.category || 'General') === category);
+  const theme = CATEGORY_FOLDER_THEMES[category] || CATEGORY_FOLDER_THEMES.General;
+
+  activeModalCategory = category;
+  if (title) title.textContent = category;
+  if (count) count.textContent = `${items.length} ${items.length === 1 ? 'certificate' : 'certificates'}`;
+  if (dot) {
+    dot.style.background = theme.dot;
+    dot.style.boxShadow = `0 0 12px ${theme.dot}`;
+  }
+
+  grid.innerHTML = items.length
+    ? items.map((c) => credlyCertCard(c)).join('')
+    : '<p style="color: var(--text-secondary);">No certificates found in this category.</p>';
+
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  if (body) body.scrollTop = 0;
+}
+
+function renderCategoryFolders(source) {
+  const wrap = document.getElementById('certFoldersGrid');
+  const showcase = document.getElementById('certFoldersShowcase');
+  if (!wrap || !window.GlassFolderCards) return;
+
+  wrap.innerHTML = '';
+  categoryFolderControllers.clear();
+
+  const grouped = groupBadgesByCategory(source);
+  if (showcase) showcase.style.display = grouped.length ? 'block' : 'none';
+
+  const vw = window.innerWidth || 1024;
+  const folderWidth = vw < 420 ? 256 : vw < 768 ? 276 : 296;
+
+  grouped.forEach(([category, items], idx) => {
+    const theme = CATEGORY_FOLDER_THEMES[category] || CATEGORY_FOLDER_THEMES.General;
+    const files = items.slice(0, 4).map((cert) => ({
+      name: cert.title,
+      meta: `${cert.year}`,
+      image: cert.imageUrl || undefined,
+      href: cert.url || undefined,
+    }));
+
+    const ctrl = window.GlassFolderCards.createFolder({
+      label: category,
+      totalCount: items.length,
+      tone: 'dark',
+      art: theme.art,
+      seed: theme.seed,
+      labelPlacement: theme.placement,
+      files,
+      width: folderWidth,
+      appearDelay: idx * 90,
+      action: 'more',
+      menu: [
+        {
+          label: `View all ${items.length} certificates`,
+          onSelect: () => {
+            ctrl.setOpen(true, true);
+            openCategoryModal(category);
+          },
+        },
+      ],
+      onOpenChange: (isOpen) => {
+        if (isOpen) {
+          for (const [otherCat, otherCtrl] of categoryFolderControllers.entries()) {
+            if (otherCat !== category) otherCtrl.setOpen(false, true);
+          }
+          openCategoryModal(category);
+        } else if (activeModalCategory === category) {
+          closeCategoryModal();
+        }
+      },
+    });
+
+    categoryFolderControllers.set(category, ctrl);
+    wrap.appendChild(ctrl.el);
+  });
 }
 
 async function initCredlyBadges() {
-  const certGrid = document.getElementById('certGrid');
-  if (!certGrid) return;
+  const foldersGrid = document.getElementById('certFoldersGrid');
+  if (!foldersGrid) return;
+
+  setupCategoryModal();
 
   const fetcher = new CredlyBadgeFetcher('dhyey-khanpara');
   const cached = fetcher.getCachedBadges();
@@ -203,17 +294,11 @@ async function initCredlyBadges() {
     (Array.isArray(window.CREDLY_BADGES) && window.CREDLY_BADGES.length > 0 && window.CREDLY_BADGES) ||
     (window.CERTS || []);
 
-  // Render immediately without waiting on remote network/CORS proxies
   if (initialBadges.length > 0) {
     window.CERTS = initialBadges;
-    renderCertificates(initialBadges);
-  } else {
-    certGrid.innerHTML = '<p style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">Loading badges from Credly...</p>';
+    renderCategoryFolders(initialBadges);
   }
 
-  setupCertificateFilters();
-
-  // Refresh in background with a 2.5s timeout race so newly earned badges appear automatically
   if (!cached) {
     const liveBadges = await fetcher.getPortfolioBadges();
     if (liveBadges.length > 0) {
@@ -223,18 +308,15 @@ async function initCredlyBadges() {
         (liveBadges[0] && initialBadges[0] && liveBadges[0].id !== initialBadges[0].id);
       if (changed || initialBadges.length === 0) {
         window.CERTS = liveBadges;
-        if (window.applyCertificateFilters) {
-          window.applyCertificateFilters();
-        } else {
-          renderCertificates(liveBadges);
-        }
+        renderCategoryFolders(liveBadges);
+        if (activeModalCategory) openCategoryModal(activeModalCategory);
       }
     }
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (document.getElementById('certGrid')) {
+  if (document.getElementById('certFoldersGrid')) {
     initCredlyBadges();
   }
 });
