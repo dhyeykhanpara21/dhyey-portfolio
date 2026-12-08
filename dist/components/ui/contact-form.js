@@ -24,7 +24,7 @@ class ContactForm {
       <section class="contact-section">
         <div class="contact-container">
           <div class="contact-header">
-            <h1 class="contact-title">${this.options.title}</h1>
+            <h1 class="contact-title heading-contact">${this.options.title}</h1>
             <p class="contact-description">${this.options.description}</p>
           </div>
 

@@ -9,7 +9,7 @@
       clipId: 'csi-clip-original',
       image: '/assets/suchitracker.png',
       bg: '#f4f7f9',
-      href: '/projects.html',
+      href: '/projects',
     },
     {
       num: '02',
@@ -17,7 +17,7 @@
       clipId: 'csi-clip-hexagons',
       image: '/assets/nixkart.png',
       bg: '#050810',
-      href: '/projects.html',
+      href: '/projects',
     },
     {
       num: '03',
@@ -25,7 +25,7 @@
       clipId: 'csi-clip-pixels',
       image: '/assets/cybersecurity.png',
       bg: '#050918',
-      href: '/projects.html',
+      href: '/projects',
     },
   ];
 
@@ -103,7 +103,7 @@
 
     const moreLink = document.createElement('a');
     moreLink.className = 'csi-more';
-    moreLink.href = '/projects.html';
+    moreLink.href = '/projects';
     moreLink.textContent = 'View All Projects \u2192';
     menuCol.appendChild(moreLink);
 

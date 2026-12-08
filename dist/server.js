@@ -22,13 +22,25 @@ const MIME_TYPES = {
 
 function resolveFilePath(reqUrl) {
   const cleanUrl = decodeURIComponent((reqUrl || '/').split('?')[0]);
-  const relPath = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+  const relPath = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+|\/+$/g, '');
   const rootCandidate = path.join(process.cwd(), relPath);
   if (fs.existsSync(rootCandidate) && fs.statSync(rootCandidate).isFile()) {
     return rootCandidate;
   }
 
-  // Fallback to pages/ for segregated subpage HTML files (e.g. /about.html -> pages/about.html)
+  // Resolve clean extensionless routes (e.g. /skills -> pages/skills.html or skills.html)
+  if (!path.extname(relPath) && !relPath.includes('/')) {
+    const pageHtml = path.join(process.cwd(), 'pages', `${relPath}.html`);
+    if (fs.existsSync(pageHtml) && fs.statSync(pageHtml).isFile()) {
+      return pageHtml;
+    }
+    const rootHtml = path.join(process.cwd(), `${relPath}.html`);
+    if (fs.existsSync(rootHtml) && fs.statSync(rootHtml).isFile()) {
+      return rootHtml;
+    }
+  }
+
+  // Fallback for direct pages/*.html lookup
   if (relPath.endsWith('.html') && !relPath.includes('/')) {
     const pageCandidate = path.join(process.cwd(), 'pages', relPath);
     if (fs.existsSync(pageCandidate) && fs.statSync(pageCandidate).isFile()) {
@@ -42,7 +54,17 @@ function resolveFilePath(reqUrl) {
 const server = http.createServer((req, res) => {
   console.log(`Request received: ${req.method} ${req.url}`);
 
-  const cleanUrl = (req.url || '/').split('?')[0];
+  const rawUrl = req.url || '/';
+  const cleanUrl = rawUrl.split('?')[0];
+  const query = rawUrl.includes('?') ? '?' + rawUrl.split('?').slice(1).join('?') : '';
+
+  // Redirect .html page URLs to clean extensionless URLs (matches Vercel cleanUrls)
+  if (req.method === 'GET' && cleanUrl.endsWith('.html')) {
+    const slug = cleanUrl === '/index.html' ? '/' : cleanUrl.slice(0, -5);
+    res.writeHead(301, { Location: slug + query });
+    res.end();
+    return;
+  }
   if (cleanUrl === '/api/credly') {
     if (credlyCache.body && Date.now() - credlyCache.ts < 300000) {
       res.writeHead(200, { 'Content-Type': 'application/json' });

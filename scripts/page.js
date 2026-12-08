@@ -38,13 +38,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Add active class to current page link
-  const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+  // Add active class to current page link (supports both /skills and /skills.html)
+  const rawSlug = (window.location.pathname.split('/').pop() || '').replace(/\.html$/i, '');
   qsa('.mobile-menu-item').forEach(link => {
-    const href = link.getAttribute('href');
-    if (href === '/' && currentPage === 'index.html') {
+    const href = (link.getAttribute('href') || '').replace(/\.html$/i, '');
+    if (href === '/' && (!rawSlug || rawSlug === 'index')) {
       link.classList.add('active');
-    } else if (href === `/${currentPage}`) {
+    } else if (rawSlug && href === `/${rawSlug}`) {
       link.classList.add('active');
     }
   });

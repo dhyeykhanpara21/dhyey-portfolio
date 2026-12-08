@@ -3622,3 +3622,15 @@ img {
     right: 0.5rem;
   }
 }
+
+/* Unique Page Heading Typography (Skills, Certificates, Projects, Experience, Contact) */
+.heading-skills,
+.heading-certificates,
+.heading-projects,
+.heading-experience,
+.contact-title.heading-contact,
+.heading-contact {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
