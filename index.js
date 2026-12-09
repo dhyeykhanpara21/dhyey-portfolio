@@ -18,10 +18,21 @@ const MIME_TYPES = {
 
 function resolveFilePath(reqUrl) {
   const cleanUrl = decodeURIComponent((reqUrl || '/').split('?')[0]);
-  const relPath = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+  const relPath = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+|\/+$/g, '');
   const rootCandidate = path.join(process.cwd(), relPath);
   if (fs.existsSync(rootCandidate) && fs.statSync(rootCandidate).isFile()) {
     return rootCandidate;
+  }
+
+  if (!path.extname(relPath) && !relPath.includes('/')) {
+    const pageHtml = path.join(process.cwd(), 'pages', `${relPath}.html`);
+    if (fs.existsSync(pageHtml) && fs.statSync(pageHtml).isFile()) {
+      return pageHtml;
+    }
+    const rootHtml = path.join(process.cwd(), `${relPath}.html`);
+    if (fs.existsSync(rootHtml) && fs.statSync(rootHtml).isFile()) {
+      return rootHtml;
+    }
   }
 
   if (relPath.endsWith('.html') && !relPath.includes('/')) {
@@ -35,6 +46,17 @@ function resolveFilePath(reqUrl) {
 }
 
 const server = http.createServer((req, res) => {
+  const rawUrl = req.url || '/';
+  const cleanUrl = rawUrl.split('?')[0];
+  const query = rawUrl.includes('?') ? '?' + rawUrl.split('?').slice(1).join('?') : '';
+
+  if (req.method === 'GET' && cleanUrl.endsWith('.html')) {
+    const slug = cleanUrl === '/index.html' ? '/' : cleanUrl.slice(0, -5);
+    res.writeHead(301, { Location: slug + query });
+    res.end();
+    return;
+  }
+
   const filePath = resolveFilePath(req.url);
   const extname = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[extname] || 'application/octet-stream';
