@@ -2,9 +2,21 @@
 
 .rmc-projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
   align-items: stretch;
+}
+
+@media (max-width: 1024px) {
+  .rmc-projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .rmc-projects-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .rmc-card {
@@ -12,7 +24,7 @@
   flex: none;
   width: 100%;
   max-width: 100%;
-  height: 486px;
+  height: 410px;
   overflow: hidden;
   border-radius: 22px;
   contain: layout paint;
@@ -414,12 +426,29 @@
 }
 
 @container (max-width: 340px) {
+  .rmc-ghost-a {
+    padding: 18px 18px 18px;
+  }
   .rmc-ghost-a .rmc-gstats {
     grid-template-columns: repeat(4, auto);
     justify-content: space-between;
   }
   .rmc-ghost-a .rmc-gstat {
     padding: 0 0 0 8px;
+  }
+  .rmc-sv {
+    font-size: 13.5px;
+  }
+  .rmc-sl {
+    font-size: 10.5px;
+  }
+  .rmc-ghost-a .rmc-gbtn {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .rmc-ghost-b .rmc-gstats {
+    gap: 12px;
   }
 }
 
