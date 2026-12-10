@@ -1,15 +1,86 @@
 // credly-fetch.js
 // Fast Credly badge loader + category-segregated Glass Folders & card grids
 
-const CATEGORY_ORDER = ['Cloud', 'Development', 'Security', 'Data', 'AI/ML', 'General'];
+const CATEGORY_ORDER = ['Cloud', 'Development', 'Security', 'Data', 'AI/ML', 'Claude Certificates', 'General'];
 const CATEGORY_FOLDER_THEMES = {
   Cloud: { art: 'glacier', seed: 3, placement: 'bottom-left', dot: '#38bdf8' },
   Development: { art: 'aurora', seed: 7, placement: 'top-left', dot: '#f472b6' },
   Security: { art: 'ember', seed: 11, placement: 'top-right', dot: '#ef4444' },
   Data: { art: 'verdant', seed: 5, placement: 'bottom-left', dot: '#eab308' },
   'AI/ML': { art: 'dusk', seed: 9, placement: 'top-left', dot: '#c084fc' },
+  'Claude Certificates': {
+    art: {
+      style: 'marble',
+      colors: ['#0c1714', '#284d41', '#638c7e', '#1c120f', '#ca7354', '#e8cec3'],
+      scale: 0.72,
+      warp: 3.1,
+      angle: -0.45,
+      gloss: 0.48,
+      veins: 0.45,
+    },
+    seed: 14,
+    placement: 'bottom-left',
+    dot: '#ca7354',
+  },
   General: { art: 'glacier', seed: 15, placement: 'bottom-left', dot: '#94a3b8' },
 };
+
+const CLAUDE_CERTIFICATES = [
+  {
+    id: 'claude-mcp-advanced-topics',
+    title: 'Model Context Protocol: Advanced topics',
+    org: 'Claude Academy',
+    year: 2026,
+    category: 'Claude Certificates',
+    url: 'https://academy.claude.com/verify/e10b63a80cc7263f6d44548d433f1508',
+    imageUrl: '/assets/certs/claude-mcp-advanced.svg',
+    description: 'Course completion badge presented to dhyey by Claude Academy (Issued December 10, 2026).',
+    issuedAt: '2026-12-10T00:00:00Z',
+    expiresAt: null,
+  },
+  {
+    id: 'claude-intro-mcp',
+    title: 'Introduction to Model Context Protocol',
+    org: 'Claude Academy',
+    year: 2026,
+    category: 'Claude Certificates',
+    url: 'https://academy.claude.com/verify/760c68ef609efbf888689227938ee4d4',
+    imageUrl: '/assets/certs/claude-mcp-intro.svg',
+    description: 'Course completion badge presented to dhyey by Claude Academy (Issued December 10, 2026).',
+    issuedAt: '2026-12-10T00:00:00Z',
+    expiresAt: null,
+  },
+  {
+    id: 'claude-building-api',
+    title: 'Building with the Claude API',
+    org: 'Claude Academy',
+    year: 2026,
+    category: 'Claude Certificates',
+    url: 'https://academy.claude.com/verify/7b678d531957f2c242b74e0856f49b9f',
+    imageUrl: '/assets/certs/claude-api-building.svg',
+    description: 'Course completion badge presented to dhyey by Claude Academy (Issued December 9, 2026).',
+    issuedAt: '2026-12-09T00:00:00Z',
+    expiresAt: null,
+  },
+  {
+    id: 'claude-code-101',
+    title: 'Claude Code 101',
+    org: 'Claude Academy',
+    year: 2026,
+    category: 'Claude Certificates',
+    url: 'https://academy.claude.com/verify/17be8a9d714943017afada0c2a2bdd09',
+    imageUrl: '/assets/certs/claude-code-101.svg',
+    description: 'Course completion badge presented to dhyey by Claude Academy (Issued December 8, 2026).',
+    issuedAt: '2026-12-08T00:00:00Z',
+    expiresAt: null,
+  },
+];
+
+function mergeAllCertificates(credlyList) {
+  const base = Array.isArray(credlyList) ? credlyList : [];
+  const claudeIds = new Set(CLAUDE_CERTIFICATES.map((c) => c.id));
+  return [...CLAUDE_CERTIFICATES, ...base.filter((b) => b && !claudeIds.has(b.id))];
+}
 
 class CredlyBadgeFetcher {
   constructor(username) {
@@ -289,10 +360,11 @@ async function initCredlyBadges() {
 
   const fetcher = new CredlyBadgeFetcher('dhyey-khanpara');
   const cached = fetcher.getCachedBadges();
-  const initialBadges =
+  const initialBadges = mergeAllCertificates(
     (cached && cached.length > 0 && cached) ||
-    (Array.isArray(window.CREDLY_BADGES) && window.CREDLY_BADGES.length > 0 && window.CREDLY_BADGES) ||
-    (window.CERTS || []);
+      (Array.isArray(window.CREDLY_BADGES) && window.CREDLY_BADGES.length > 0 && window.CREDLY_BADGES) ||
+      (window.CERTS || [])
+  );
 
   if (initialBadges.length > 0) {
     window.CERTS = initialBadges;
@@ -303,12 +375,13 @@ async function initCredlyBadges() {
     const liveBadges = await fetcher.getPortfolioBadges();
     if (liveBadges.length > 0) {
       fetcher.saveCachedBadges(liveBadges);
+      const mergedLive = mergeAllCertificates(liveBadges);
       const changed =
-        liveBadges.length !== initialBadges.length ||
-        (liveBadges[0] && initialBadges[0] && liveBadges[0].id !== initialBadges[0].id);
+        mergedLive.length !== initialBadges.length ||
+        (liveBadges[0] && initialBadges[CLAUDE_CERTIFICATES.length] && liveBadges[0].id !== initialBadges[CLAUDE_CERTIFICATES.length].id);
       if (changed || initialBadges.length === 0) {
-        window.CERTS = liveBadges;
-        renderCategoryFolders(liveBadges);
+        window.CERTS = mergedLive;
+        renderCategoryFolders(mergedLive);
         if (activeModalCategory) openCategoryModal(activeModalCategory);
       }
     }
