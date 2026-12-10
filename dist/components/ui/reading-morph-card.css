@@ -257,7 +257,7 @@
   left: 0;
   top: 0;
   overflow: hidden;
-  background: #12151c;
+  background: radial-gradient(circle at 50% 48%, #141923 0%, #090b10 88%);
   z-index: 0;
 }
 
@@ -266,11 +266,17 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  padding: 76px 20px 68px;
+  object-fit: contain;
   object-position: 50% 50%;
   display: block;
   user-select: none;
   -webkit-user-drag: none;
+  transition: padding 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rmc-card[data-open="true"] .rmc-slide {
+  padding: 10px 14px;
 }
 
 .rmc-scrim {
@@ -279,10 +285,10 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(8, 10, 14, 0.84) 0%,
-    rgba(8, 10, 14, 0.44) 34%,
-    rgba(8, 10, 14, 0.24) 56%,
-    rgba(6, 8, 12, 0.9) 100%
+    rgba(8, 10, 14, 0.82) 0%,
+    rgba(8, 10, 14, 0.12) 26%,
+    rgba(8, 10, 14, 0.08) 72%,
+    rgba(6, 8, 12, 0.88) 100%
   );
 }
 
@@ -562,6 +568,14 @@
 
 @media (max-width: 640px) {
   .rmc-card {
-    height: 456px;
+    height: 360px;
+  }
+
+  .rmc-slide {
+    padding: 74px 24px 68px;
+  }
+
+  .rmc-card[data-open="true"] .rmc-slide {
+    padding: 8px 12px;
   }
 }
