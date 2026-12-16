@@ -48,7 +48,9 @@
   style.textContent = [
     'body, body * { -webkit-user-select: none; user-select: none; }',
     'input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }',
-    'html.ig-blurred body > :not(#inspectGuardShield) { filter: blur(24px) saturate(0.6); pointer-events: none !important; transition: filter 0.2s ease; }',
+    'html.ig-blurred body > :not(#inspectGuardShield) { filter: blur(24px) saturate(0.6) !important; pointer-events: none !important; user-select: none !important; transition: filter 0.2s ease; }',
+    '#inspectGuardShield { box-sizing: border-box; filter: none !important; }',
+    '#inspectGuardShield * { box-sizing: border-box; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }',
   ].join('\n');
   (document.head || document.documentElement).appendChild(style);
 
@@ -111,52 +113,72 @@
         shield.style.cssText = [
           'position:fixed',
           'inset:0',
+          'width:100vw',
+          'height:100dvh',
           'z-index:2147483647',
-          'background:rgba(5,7,11,0.72)',
+          'background:rgba(5,7,11,0.78)',
           '-webkit-backdrop-filter:blur(26px)',
           'backdrop-filter:blur(26px)',
           'color:#f4f4f5',
           'display:grid',
           'place-items:center',
           'text-align:center',
-          'padding:24px',
-          'font:500 15px/1.6 ui-sans-serif,system-ui,-apple-system,"Noto Sans Gujarati","Shruti",sans-serif',
+          'padding:clamp(16px,3vw,36px)',
+          'font:500 clamp(13px,1.4vw,17px)/1.6 ui-sans-serif,system-ui,-apple-system,"Noto Sans Gujarati","Shruti",sans-serif',
         ].join(';');
         shield.innerHTML =
-          '<div style="max-width:480px;padding:28px 26px;border-radius:20px;background:rgba(12,14,20,0.88);border:1px solid rgba(186,230,253,0.25);box-shadow:0 24px 60px rgba(0,0,0,0.65);">' +
-          '<p style="margin:0 0 8px;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.02em;">Brother, there is no code here — ask Dhyey to help.</p>' +
-          '<p style="margin:0 0 12px;font-size:16px;font-weight:600;color:#bae6fd;">(ભાઈ અહિયા કાઈ જ નઈ મલે રેવા દે ગોતમા)</p>' +
-          '<p style="margin:0 0 18px;font-size:13.5px;color:#94a3b8;">Close Developer Tools to return to the portfolio, or reach out directly.</p>' +
-          '<a href="/contact" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#ffffff,#e0f2fe);color:#09090b;font-size:13px;font-weight:600;text-decoration:none;">Ask Dhyey → Contact Page</a>' +
+          '<div style="width:min(92vw,clamp(300px,46vw,680px));padding:clamp(20px,3vw,36px) clamp(18px,2.8vw,34px);border-radius:20px;background:rgba(12,14,20,0.92);border:1px solid rgba(186,230,253,0.28);box-shadow:0 24px 60px rgba(0,0,0,0.68);">' +
+          '<p style="margin:0 0 10px;font-size:clamp(17px,2vw,26px);font-weight:700;line-height:1.35;color:#ffffff;letter-spacing:-0.02em;">Brother, there is no code here — ask Dhyey to help.</p>' +
+          '<p style="margin:0 0 14px;font-size:clamp(14px,1.55vw,20px);font-weight:600;line-height:1.45;color:#bae6fd;">(ભાઈ અહિયા કાઈ જ નઈ મલે રેવા દે ગોતમા)</p>' +
+          '<p style="margin:0 0 20px;font-size:clamp(12px,1.2vw,15px);color:#94a3b8;">Close Developer Tools to return to the portfolio, or reach out directly.</p>' +
+          '<a href="/contact" style="display:inline-flex;align-items:center;justify-content:center;padding:clamp(8px,1vw,12px) clamp(16px,2vw,24px);border-radius:999px;background:linear-gradient(135deg,#ffffff,#e0f2fe);color:#09090b;font-size:clamp(12.5px,1.2vw,15px);font-weight:600;text-decoration:none;">Ask Dhyey → Contact Page</a>' +
           '</div>';
         document.body.appendChild(shield);
       }
       shield.style.display = 'grid';
+      document.body.style.overflow = 'hidden';
     } else {
       document.documentElement.classList.remove('ig-blurred');
       if (shield) shield.style.display = 'none';
+      if (document.body.style.overflow === 'hidden') {
+        document.body.style.overflow = '';
+      }
     }
   }
 
   var manualShield = false;
+  var devToolsLatched = false;
 
   // Expose helper for verification or manual toggle
   window.__setInspectGuardShield = function (active) {
     manualShield = !!active;
+    if (!manualShield) devToolsLatched = false;
     showDevToolsShield(manualShield);
   };
 
-  function isDockedDevToolsOpen() {
+  function isDockedOrResizedDevTools() {
     if (manualShield) return true;
     if (navigator.webdriver) return false;
     if (window.outerWidth < 720) return false;
-    var widthDiff = window.outerWidth - window.innerWidth;
-    var heightDiff = window.outerHeight - window.innerHeight;
-    return widthDiff > 220 || heightDiff > 240;
+    var shrinkW = window.outerWidth - window.innerWidth;
+    var shrinkH = window.outerHeight - window.innerHeight;
+    var growW = window.innerWidth - window.outerWidth;
+    var growH = window.innerHeight - window.outerHeight;
+
+    // Catches both docked DevTools AND DevTools Device/Responsive resolution changes (larger or smaller)
+    if (shrinkW > 180 || shrinkH > 200) {
+      devToolsLatched = true;
+      return true;
+    }
+    if (growW > 180 || growH > 180) {
+      devToolsLatched = true;
+      return true;
+    }
+    return false;
   }
 
   function checkDocked() {
-    if (isDockedDevToolsOpen()) {
+    if (isDockedOrResizedDevTools()) {
       showDevToolsShield(true);
       return true;
     }
@@ -177,9 +199,13 @@
     debugger;
     var elapsed = performance.now() - start;
     if (elapsed > 140) {
+      devToolsLatched = true;
       showDevToolsShield(true);
-    } else if (!manualShield) {
+    } else if (!manualShield && !devToolsLatched) {
+      showDevToolsShield(false);
+    } else if (devToolsLatched && Math.abs(window.outerWidth - window.innerWidth) <= 120 && Math.abs(window.outerHeight - window.innerHeight) <= 160) {
+      devToolsLatched = false;
       showDevToolsShield(false);
     }
-  }, 1500);
+  }, 1200);
 })();
