@@ -120,13 +120,14 @@
           'place-items:center',
           'text-align:center',
           'padding:24px',
-          'font:500 15px/1.6 ui-sans-serif,system-ui,-apple-system,sans-serif',
+          'font:500 15px/1.6 ui-sans-serif,system-ui,-apple-system,"Noto Sans Gujarati","Shruti",sans-serif',
         ].join(';');
         shield.innerHTML =
-          '<div style="max-width:460px;padding:28px 26px;border-radius:20px;background:rgba(12,14,20,0.88);border:1px solid rgba(186,230,253,0.25);box-shadow:0 24px 60px rgba(0,0,0,0.65);">' +
-          '<p style="margin:0 0 10px;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.02em;">Brother, there is no code here — ask Dhyey to help.</p>' +
-          '<p style="margin:0 0 16px;font-size:13.5px;color:#94a3b8;">Close Developer Tools to return to the portfolio, or reach out directly.</p>' +
-          '<a href="mailto:dhyey2112004@gmail.com" style="display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#ffffff,#e0f2fe);color:#09090b;font-size:12.5px;font-weight:600;text-decoration:none;">Ask Dhyey → dhyey2112004@gmail.com</a>' +
+          '<div style="max-width:480px;padding:28px 26px;border-radius:20px;background:rgba(12,14,20,0.88);border:1px solid rgba(186,230,253,0.25);box-shadow:0 24px 60px rgba(0,0,0,0.65);">' +
+          '<p style="margin:0 0 8px;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.02em;">Brother, there is no code here — ask Dhyey to help.</p>' +
+          '<p style="margin:0 0 12px;font-size:16px;font-weight:600;color:#bae6fd;">(ભાઈ અહિયા કાઈ જ નઈ મલે રેવા દે ગોતમા)</p>' +
+          '<p style="margin:0 0 18px;font-size:13.5px;color:#94a3b8;">Close Developer Tools to return to the portfolio, or reach out directly.</p>' +
+          '<a href="/contact" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#ffffff,#e0f2fe);color:#09090b;font-size:13px;font-weight:600;text-decoration:none;">Ask Dhyey → Contact Page</a>' +
           '</div>';
         document.body.appendChild(shield);
       }
