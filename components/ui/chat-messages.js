@@ -572,24 +572,13 @@
     var isOpen = false;
     var hasStarted = false;
     var instance = null;
-
-    var launcher = createElement("button", "pal-launcher");
-    launcher.id = "palAssistantLauncher";
-    launcher.type = "button";
-    launcher.setAttribute("aria-expanded", "false");
-    launcher.setAttribute("aria-label", "Open " + kb.assistant.name);
-    launcher.innerHTML =
-      '<span class="pal-launcher-badge">' +
-      SVG_PAL_LOGO +
-      "</span>" +
-      "<span>" +
-      kb.assistant.name +
-      "</span>" +
-      '<span class="pal-launcher-status" aria-hidden="true"></span>';
+    var robotCtrl = null;
+    var launcher = null;
 
     function setOpen(nextOpen) {
       isOpen = !!nextOpen;
-      launcher.setAttribute("aria-expanded", String(isOpen));
+      if (launcher) launcher.setAttribute("aria-expanded", String(isOpen));
+      if (robotCtrl) robotCtrl.setOpen(isOpen);
       if (instance && instance.el) {
         instance.el.classList.toggle("is-open", isOpen);
         instance.el.classList.toggle("is-closed", !isOpen);
@@ -611,12 +600,48 @@
     );
     instance.el.classList.add("is-closed");
 
-    root.appendChild(launcher);
-    document.body.appendChild(root);
+    if (window.CompanionRobot && typeof window.CompanionRobot.mount === "function") {
+      var wrap = createElement("div", "pal-robot-wrap");
+      wrap.id = "palAssistantLauncher";
+      robotCtrl = window.CompanionRobot.mount(wrap, {
+        shellColor: "#e8eef7",
+        metalColor: "#1f2430",
+        rubberColor: "#0d0f14",
+        glassColor: "#040609",
+        ledColor: "#7dd3fc",
+        screenColor: "#05070c",
+        screenTitle: "PAL",
+        screenTagline: "ASSISTANT",
+        tagLabel: "Pal Assistant",
+        label: "Open " + kb.assistant.name,
+        onToggle: function (robotOpen) {
+          setOpen(robotOpen);
+        },
+      });
+      launcher = robotCtrl.el;
+      launcher.setAttribute("aria-expanded", "false");
+      root.appendChild(wrap);
+    } else {
+      launcher = createElement("button", "pal-launcher");
+      launcher.id = "palAssistantLauncher";
+      launcher.type = "button";
+      launcher.setAttribute("aria-expanded", "false");
+      launcher.setAttribute("aria-label", "Open " + kb.assistant.name);
+      launcher.innerHTML =
+        '<span class="pal-launcher-badge">' +
+        SVG_PAL_LOGO +
+        "</span>" +
+        "<span>" +
+        kb.assistant.name +
+        "</span>" +
+        '<span class="pal-launcher-status" aria-hidden="true"></span>';
+      root.appendChild(launcher);
+      launcher.addEventListener("click", function () {
+        setOpen(!isOpen);
+      });
+    }
 
-    launcher.addEventListener("click", function () {
-      setOpen(!isOpen);
-    });
+    document.body.appendChild(root);
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && isOpen) {

@@ -6,18 +6,26 @@
 .pal-root {
   position: fixed;
   right: 22px;
-  bottom: 22px;
+  bottom: 18px;
   z-index: 950;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: flex-end;
-  gap: 12px;
+  gap: 14px;
   pointer-events: none;
 }
 
 .pal-root > * {
   pointer-events: auto;
+}
+
+/* 3D CompanionRobot launcher wrapper */
+.pal-robot-wrap {
+  width: 134px;
+  height: 168px;
+  flex-shrink: 0;
+  position: relative;
 }
 
 /* Floating launcher pill matching portfolio sidebar & pill buttons */
@@ -103,8 +111,8 @@
   visibility: hidden;
   pointer-events: none;
   position: absolute;
-  bottom: 58px;
-  right: 0;
+  bottom: 6px;
+  right: 148px;
 }
 
 .cm-shell.is-open {
@@ -596,17 +604,26 @@
 
 @media (max-width: 640px) {
   .pal-root {
-    right: 12px;
-    bottom: 14px;
+    right: 10px;
+    bottom: 10px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .pal-robot-wrap {
+    width: 86px;
+    height: 108px;
   }
 
   .cm-shell {
-    width: calc(100vw - 24px);
-    height: min(540px, calc(100dvh - 88px));
+    width: calc(100vw - 20px);
+    height: min(500px, calc(100dvh - 134px));
   }
 
   .cm-shell.is-closed {
-    bottom: 54px;
+    bottom: 116px;
+    right: 0;
   }
 
   .pal-launcher {

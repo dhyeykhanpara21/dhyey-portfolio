@@ -1,0 +1,121 @@
+/* =====================================================
+   CompanionRobot — Interactive 3D Robot Launcher
+   Adapted from companion-robot.tsx with portfolio theme colors
+   ===================================================== */
+
+[data-slot="companion-robot"] {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  border-radius: 20px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  outline: none;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+}
+
+[data-slot="companion-robot"]:hover {
+  transform: translateY(-3px) scale(1.03);
+  filter: drop-shadow(0 14px 28px rgba(56, 189, 248, 0.24));
+}
+
+[data-slot="companion-robot"]:active {
+  transform: scale(0.97);
+}
+
+[data-slot="companion-robot"]:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 4px;
+}
+
+[data-slot="companion-robot"] .companion-robot__stage {
+  position: absolute;
+  inset: 0;
+  animation: companion-robot-enter 0.6s ease-out both;
+}
+
+[data-slot="companion-robot"] canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Soft ambient glow disk beneath the wheels */
+[data-slot="companion-robot"]::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 6%;
+  height: 14px;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgba(125, 211, 252, 0.28), transparent 75%);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+[data-slot="companion-robot"][data-state="open"]::after {
+  background: radial-gradient(closest-side, rgba(125, 211, 252, 0.48), transparent 75%);
+}
+
+/* Subtle floating caption badge beneath/on the robot launcher */
+.pal-robot-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 230, 253, 0.3);
+  background: rgba(8, 10, 14, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #e0f2fe;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+}
+
+.pal-robot-tag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+}
+
+.companion-robot__fallback {
+  width: 56px;
+  height: 56px;
+  margin: auto;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 230, 253, 0.35);
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #bae6fd;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+}
+
+@keyframes companion-robot-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="companion-robot"] .companion-robot__stage {
+    animation: none;
+  }
+}
