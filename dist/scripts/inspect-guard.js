@@ -1,16 +1,17 @@
 // Client-side Inspect & DevTools Deterrent
-// Note: No browser script can guarantee 100% prevention against OS/browser menus,
-// disabled JavaScript, or external HTTP clients, so keep secrets strictly server-side.
+// Blurs page content and shows a protective overlay when DevTools or debugger inspection is detected.
+// Note: Browsers do not allow web page scripts to blur or draw inside the native DevTools UI itself.
 
 (function () {
   if (window.__inspectGuardActive) return;
   window.__inspectGuardActive = true;
 
-  let toastTimer = 0;
+  var HELP_MESSAGE = 'Brother, there is no code here — ask Dhyey to help.';
+  var toastTimer = 0;
 
   function showNotice(text) {
     if (!document.body) return;
-    let toast = document.getElementById('inspectGuardToast');
+    var toast = document.getElementById('inspectGuardToast');
     if (!toast) {
       toast = document.createElement('div');
       toast.id = 'inspectGuardToast';
@@ -23,39 +24,40 @@
         'z-index:2147483647',
         'padding:10px 14px',
         'border-radius:10px',
-        'background:rgba(15,18,24,0.92)',
-        'border:1px solid rgba(255,255,255,0.16)',
+        'background:rgba(10,12,18,0.94)',
+        'border:1px solid rgba(186,230,253,0.28)',
         'color:#f4f4f5',
         'font:12.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif',
-        'box-shadow:0 12px 30px rgba(0,0,0,0.45)',
+        'box-shadow:0 12px 30px rgba(0,0,0,0.55)',
         'pointer-events:none',
         'opacity:0',
         'transition:opacity 0.2s ease',
       ].join(';');
       document.body.appendChild(toast);
     }
-    toast.textContent = text || 'Inspect Element is disabled.';
+    toast.textContent = text || HELP_MESSAGE;
     toast.style.opacity = '1';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
+    toastTimer = setTimeout(function () {
       toast.style.opacity = '0';
-    }, 1800);
+    }, 2200);
   }
 
   // Prevent non-form copy selection highlighting without blocking inputs
-  const style = document.createElement('style');
+  var style = document.createElement('style');
   style.textContent = [
     'body, body * { -webkit-user-select: none; user-select: none; }',
     'input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }',
+    'html.ig-blurred body > :not(#inspectGuardShield) { filter: blur(24px) saturate(0.6); pointer-events: none !important; transition: filter 0.2s ease; }',
   ].join('\n');
   (document.head || document.documentElement).appendChild(style);
 
   // Block right-click Inspect Element context menu
   document.addEventListener(
     'contextmenu',
-    (e) => {
+    function (e) {
       e.preventDefault();
-      showNotice('Inspect Element is disabled.');
+      showNotice(HELP_MESSAGE);
     },
     true
   );
@@ -63,24 +65,24 @@
   // Block DevTools, Element Picker, Save Page, and View Source shortcuts
   document.addEventListener(
     'keydown',
-    (e) => {
-      const key = (e.key || '').toUpperCase();
-      const ctrl = e.ctrlKey;
-      const shift = e.shiftKey;
-      const meta = e.metaKey;
-      const alt = e.altKey;
+    function (e) {
+      var key = (e.key || '').toUpperCase();
+      var ctrl = e.ctrlKey;
+      var shift = e.shiftKey;
+      var meta = e.metaKey;
+      var alt = e.altKey;
 
-      const isDevShortcut =
+      var isDevShortcut =
         e.key === 'F12' ||
         e.keyCode === 123 ||
-        (ctrl && shift && ['I', 'J', 'C', 'K'].includes(key)) ||
-        (meta && alt && ['I', 'J', 'C', 'U', 'K'].includes(key)) ||
-        ((ctrl || meta) && ['U', 'S'].includes(key));
+        (ctrl && shift && ['I', 'J', 'C', 'K'].indexOf(key) !== -1) ||
+        (meta && alt && ['I', 'J', 'C', 'U', 'K'].indexOf(key) !== -1) ||
+        ((ctrl || meta) && ['U', 'S'].indexOf(key) !== -1);
 
       if (isDevShortcut) {
         e.preventDefault();
         e.stopPropagation();
-        showNotice('Developer Tools shortcut is disabled.');
+        showNotice(HELP_MESSAGE);
       }
     },
     true
@@ -89,7 +91,7 @@
   // Block dragging images out to inspect/save
   document.addEventListener(
     'dragstart',
-    (e) => {
+    function (e) {
       if (e.target && e.target.tagName === 'IMG') {
         e.preventDefault();
       }
@@ -97,19 +99,22 @@
     true
   );
 
-  // Deterrent overlay if DevTools debugger pauses execution
   function showDevToolsShield(active) {
     if (!document.body) return;
-    let shield = document.getElementById('inspectGuardShield');
+    var shield = document.getElementById('inspectGuardShield');
     if (active) {
+      document.documentElement.classList.add('ig-blurred');
       if (!shield) {
         shield = document.createElement('div');
         shield.id = 'inspectGuardShield';
+        shield.setAttribute('role', 'alert');
         shield.style.cssText = [
           'position:fixed',
           'inset:0',
           'z-index:2147483647',
-          'background:#05070b',
+          'background:rgba(5,7,11,0.72)',
+          '-webkit-backdrop-filter:blur(26px)',
+          'backdrop-filter:blur(26px)',
           'color:#f4f4f5',
           'display:grid',
           'place-items:center',
@@ -118,24 +123,61 @@
           'font:500 15px/1.6 ui-sans-serif,system-ui,-apple-system,sans-serif',
         ].join(';');
         shield.innerHTML =
-          '<div><p style="margin:0 0 8px;font-size:18px;font-weight:700;color:#fff;">Developer Tools Disabled</p><p style="margin:0;color:#9aa5b8;">Please close Developer Tools to continue viewing this portfolio.</p></div>';
+          '<div style="max-width:460px;padding:28px 26px;border-radius:20px;background:rgba(12,14,20,0.88);border:1px solid rgba(186,230,253,0.25);box-shadow:0 24px 60px rgba(0,0,0,0.65);">' +
+          '<p style="margin:0 0 10px;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.02em;">Brother, there is no code here — ask Dhyey to help.</p>' +
+          '<p style="margin:0 0 16px;font-size:13.5px;color:#94a3b8;">Close Developer Tools to return to the portfolio, or reach out directly.</p>' +
+          '<a href="mailto:dhyey2112004@gmail.com" style="display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#ffffff,#e0f2fe);color:#09090b;font-size:12.5px;font-weight:600;text-decoration:none;">Ask Dhyey → dhyey2112004@gmail.com</a>' +
+          '</div>';
         document.body.appendChild(shield);
       }
       shield.style.display = 'grid';
-    } else if (shield) {
-      shield.style.display = 'none';
+    } else {
+      document.documentElement.classList.remove('ig-blurred');
+      if (shield) shield.style.display = 'none';
     }
   }
 
-  // Only triggers when an active debugger session actually breaks on debugger statement
-  setInterval(() => {
-    const start = performance.now();
+  var manualShield = false;
+
+  // Expose helper for verification or manual toggle
+  window.__setInspectGuardShield = function (active) {
+    manualShield = !!active;
+    showDevToolsShield(manualShield);
+  };
+
+  function isDockedDevToolsOpen() {
+    if (manualShield) return true;
+    if (navigator.webdriver) return false;
+    if (window.outerWidth < 720) return false;
+    var widthDiff = window.outerWidth - window.innerWidth;
+    var heightDiff = window.outerHeight - window.innerHeight;
+    return widthDiff > 220 || heightDiff > 240;
+  }
+
+  function checkDocked() {
+    if (isDockedDevToolsOpen()) {
+      showDevToolsShield(true);
+      return true;
+    }
+    return false;
+  }
+
+  window.addEventListener('resize', checkDocked, { passive: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', checkDocked);
+  } else {
+    checkDocked();
+  }
+
+  setInterval(function () {
+    if (checkDocked()) return;
+    var start = performance.now();
     // eslint-disable-next-line no-debugger
     debugger;
-    const elapsed = performance.now() - start;
+    var elapsed = performance.now() - start;
     if (elapsed > 140) {
       showDevToolsShield(true);
-    } else {
+    } else if (!manualShield) {
       showDevToolsShield(false);
     }
   }, 1500);
